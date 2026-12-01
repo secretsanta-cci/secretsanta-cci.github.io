@@ -1,7 +1,7 @@
-import { firebaseConfig, eventInfo } from './config.js?v=3';
-import { createStore } from './store.js?v=3';
-import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=3';
-import { parseEvent } from './santa-core.js?v=3';
+import { firebaseConfig, eventInfo } from './config.js?v=5';
+import { createStore } from './store.js?v=5';
+import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=5';
+import { parseEvent } from './santa-core.js?v=5';
 
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
@@ -52,16 +52,42 @@ $('f-new').addEventListener('submit', e => {
 function enter() {
   for (const id of ['in-pw', 'fi-pw', 'fi-pw2']) $(id).value = '';
   $('greet').textContent = `Salam, ${portal.me}! Hədiyyəni açmaq üçün qutuya toxun`;
-  $('who').textContent = portal.receiver;
   const budget = eventInfo?.budget || portal.meta.b, date = eventInfo?.date || portal.meta.d;
   $('budget').textContent = budget ? `Büdcə: ${budget}` : '';
   $('date').textContent = date ? `Hədiyyə günü: ${date}` : '';
   show('login', false); show('closed');
 }
 
-$('gift').addEventListener('click', () => {
-  $('gift').classList.add('open'); $('gift').disabled = true; $('greet').textContent = '';
+// Name appears like a slot machine: random letters settle one by one into the real name.
+function scramble(el, text, ms = 1600) {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZƏÖÜĞŞÇİ';
+  const t0 = performance.now();
+  return new Promise(done => {
+    (function frame(now) {
+      const k = Math.min(1, (now - t0) / ms), fixed = Math.floor(k * text.length);
+      el.textContent = [...text].map((ch, i) => i < fixed || ch === ' ' ? ch : abc[Math.floor(Math.random() * abc.length)]).join('');
+      if (k < 1) requestAnimationFrame(frame); else { el.textContent = text; done(); }
+    })(t0);
+  });
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+$('gift').addEventListener('click', async () => {
+  const gift = $('gift');
+  gift.disabled = true; $('greet').textContent = '🥁 ...';
+  gift.classList.add('shake');
+  await wait(900);
+  gift.classList.remove('shake'); gift.classList.add('open');
+  document.querySelector('.stage')?.classList.add('opened');
+  window.dispatchEvent(new Event('santa:burst'));
+  $('greet').textContent = '';
+  $('who').textContent = '';
   $('result').classList.add('show');
+  await wait(350);
+  if (!reduce) await scramble($('who'), portal.receiver); else $('who').textContent = portal.receiver;
+  $('who').classList.add('landed');
   window.dispatchEvent(new Event('santa:burst'));
   loadTheirWish();
   portal.loadMyWish().then(t => { $('my-wish').value = t; }).catch(() => {});

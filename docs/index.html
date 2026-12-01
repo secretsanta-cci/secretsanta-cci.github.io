@@ -7,7 +7,7 @@
   <meta name="referrer" content="origin">
   <meta name="robots" content="noindex, nofollow">
   <title>Secret Santa · CCI Azerbaijan</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -41,15 +41,19 @@
     </section>
 
     <section class="hidden" id="closed">
+      <div class="stage">
+      <div class="rays" aria-hidden="true"></div>
       <button class="gift" id="gift" aria-label="Hədiyyəni aç">
         <span class="lid"><span class="bow"></span></span>
         <span class="box"></span>
       </button>
+      </div>
       <p class="hint" id="greet"></p>
     </section>
 
     <div class="stack reveal" id="result" aria-live="polite">
       <section class="card">
+        <p class="tada" aria-hidden="true">🎉</p>
         <p class="label">Sən bu şəxsin Secret Santa-sısan:</p>
         <p class="who" id="who"></p>
         <ul class="facts"><li id="budget"></li><li id="date"></li></ul>
@@ -77,9 +81,9 @@
     </section>
   </main>
   <footer>CCI Azerbaijan əməkdaşları üçün daxili Yeni il oyunu · rəsmi korporativ sayt deyil<br><span class="credit">Musiqi: "Jingle Bells" — Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></footer>
-  <script type="module" src="app.js?v=3"></script>
-  <script src="snow.js?v=3" defer></script>
-  <script type="module" src="deco.js?v=3"></script>
-  <script src="music.js?v=4" defer></script>
+  <script type="module" src="app.js?v=5"></script>
+  <script src="snow.js?v=5" defer></script>
+  <script type="module" src="deco.js?v=5"></script>
+  <script src="music.js?v=5" defer></script>
 </body>
 </html>
