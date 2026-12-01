@@ -52,11 +52,20 @@ export const randomToken = n => b64url(crypto.getRandomValues(new Uint8Array(n))
 
 // ---------- usernames, passwords, event id ----------
 const AZ = { 'ə': 'a', 'ş': 'sh', 'ç': 'ch', 'ğ': 'gh', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ü': 'u' };
+const OFFICIAL = { j: 'zh', c: 'j', q: 'g', x: 'kh' }; // Azerbaijani passport-style spelling
+const latin = t => t
+  .replace(/[əşçğıöü]|i̇/g, c => AZ[c])
+  .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+const lower = t => String(t).toLocaleLowerCase('az').normalize('NFC');
+
+// Official latin form of an Azerbaijani name: "Cavanşir Quliyev" -> "javanshir.guliyev"
 export function normalizeUsername(text) {
-  return String(text).toLocaleLowerCase('az').normalize('NFC')
-    .replace(/[əşçğıöü]|i̇/g, c => AZ[c])
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+  return latin(lower(text).replace(/[jcqx]/g, c => OFFICIAL[c]));
+}
+// What a typed username / first name may mean: as typed in latin, or the official form.
+export function loginCandidates(text) {
+  return [...new Set([latin(lower(text)), normalizeUsername(text)])].filter(Boolean);
 }
 export function usernameFor(name, taken) {
   const base = normalizeUsername(name) || 'user';
@@ -70,11 +79,11 @@ export function parseEvent(hash) {
   if (!/^[A-Za-z0-9_-]{12}$/.test(ev)) throw new Error('Link pozulub');
   return ev;
 }
-// The person's secret comes from event + username + password (slow hash against guessing).
+// The person's secret comes from event + canonical username + password (slow hash against guessing).
 export async function secretFromLogin(ev, username, password) {
   const key = await crypto.subtle.importKey('raw', enc.encode(String(password)), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', iterations: 200000, salt: enc.encode(`cci-santa|${ev}|${normalizeUsername(username)}`) }, key, 128);
+    { name: 'PBKDF2', hash: 'SHA-256', iterations: 200000, salt: enc.encode(`cci-santa|${ev}|${String(username)}`) }, key, 128);
   return b64url(new Uint8Array(bits));
 }
 

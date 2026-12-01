@@ -2,13 +2,22 @@
 // (Firebase in the site, an in-memory fake in tests).
 import {
   draw, deriveIdentity, seal, open, randomToken, usernameFor,
-  parseEvent, secretFromLogin, normalizeUsername, MAX_WISH,
+  parseEvent, secretFromLogin, normalizeUsername, loginCandidates, MAX_WISH,
 } from './santa-core.js';
 
 export const MIN_PASSWORD = 8;
 const firstName = name => String(name).trim().split(/\s+/)[0];
 const str = (v, n) => String(v ?? '').slice(0, n);
-const identity = async (ev, username, secret) => deriveIdentity(await secretFromLogin(ev, normalizeUsername(username), secret));
+const identity = async (ev, username, secret) => deriveIdentity(await secretFromLogin(ev, username, secret));
+
+// Tries every reading of what was typed; returns the first account that signs in.
+async function signInAny(store, ev, usernames, secrets) {
+  for (const u of usernames) for (const k of secrets) {
+    const id = await identity(ev, u, k);
+    try { return { id, uid: await store.signIn(id.email, id.password), username: u }; } catch { /* next */ }
+  }
+  return null;
+}
 
 // Creates one activation account per person (username + their first name for the first login),
 // then writes each
@@ -52,19 +61,18 @@ export async function runDraw(store, names, meta, base, onProgress = () => {}) {
 // Moves the assignment to the new password, then burns the code.
 export async function activate(store, event, username, code, newPw) {
   const ev = parseEvent(event);
-  const nameKey = normalizeUsername(code);
-  if (normalizeUsername(newPw) === nameKey) throw new Error('Yeni şifrə adından fərqli olmalıdır');
+  const nameKeys = loginCandidates(code);
+  if (loginCandidates(newPw).some(k => nameKeys.includes(k))) throw new Error('Yeni şifrə adından fərqli olmalıdır');
   if (String(newPw).length < MIN_PASSWORD) throw new Error(`Şifrə ən azı ${MIN_PASSWORD} simvol olmalıdır`);
 
-  const a = await identity(ev, username, nameKey);
-  let uidA;
-  try { uidA = await store.signIn(a.email, a.password); }
-  catch { throw new Error('İstifadəçi adı və ya ad səhvdir, yaxud ilk giriş artıq edilib'); }
+  const hit = await signInAny(store, ev, loginCandidates(username), nameKeys);
+  if (!hit) throw new Error('İstifadəçi adı və ya ad səhvdir, yaxud ilk giriş artıq edilib');
+  const { id: a, uid: uidA } = hit;
   const sealed = await store.getAssignment(ev, uidA);
   if (!sealed) throw new Error('İlk giriş artıq edilib');
   const payload = await open(a.assignKey, sealed);
 
-  const b = await identity(ev, username, newPw);
+  const b = await identity(ev, hit.username, newPw);
   let uidB;
   try { uidB = await store.createUser(b.email, b.password); }
   catch (e) {
@@ -80,15 +88,14 @@ export async function activate(store, event, username, code, newPw) {
   await store.deleteAssignment(ev, uidA);
   await store.deleteCurrentUser(); // the code no longer works
 
-  return openPortal(store, ev, username, newPw);
+  return openPortal(store, ev, hit.username, newPw);
 }
 
 export async function openPortal(store, event, username, password) {
   const ev = parseEvent(event);
-  const id = await identity(ev, username, password);
-  let uid;
-  try { uid = await store.signIn(id.email, id.password); }
-  catch { throw new Error('İstifadəçi adı və ya şifrə səhvdir'); }
+  const hit = await signInAny(store, ev, loginCandidates(username), [String(password)]);
+  if (!hit) throw new Error('İstifadəçi adı və ya şifrə səhvdir');
+  const { id, uid } = hit;
   const sealed = await store.getAssignment(ev, uid);
   if (!sealed) throw new Error('Bu hesab tapılmadı');
   const a = await open(id.assignKey, sealed);

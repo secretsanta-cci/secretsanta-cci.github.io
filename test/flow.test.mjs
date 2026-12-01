@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNames, draw, usernameFor, normalizeUsername } from '../docs/santa-core.js';
+import { parseNames, draw, usernameFor, normalizeUsername, loginCandidates } from '../docs/santa-core.js';
 import { runDraw, activate, openPortal } from '../docs/flow.js';
 import { createFakeStore } from './fake-store.mjs';
 
@@ -124,15 +124,34 @@ test('wishlist length is limited', async () => {
   await assert.rejects(p.saveMyWish('x'.repeat(1001)), /1000/);
 });
 
-test('usernames: first.last in latin, unique', () => {
+test('usernames: official passport-style latin, unique', () => {
   const taken = new Set();
+  assert.equal(usernameFor('Cavanşir Quliyev', taken), 'javanshir.guliyev');
   assert.equal(usernameFor('Şəhla Əliyeva', taken), 'shahla.aliyeva');
   assert.equal(usernameFor('Shahla Aliyeva', taken), 'shahla.aliyeva2');
   assert.equal(usernameFor('Çingiz Ömərov', taken), 'chingiz.omarov');
-  assert.equal(usernameFor('İlqar Ağayev', taken), 'ilqar.aghayev');
-  assert.equal(usernameFor('Rüstəm Qəhrəmanov-Əli', taken), 'rustam.qahramanov.ali');
+  assert.equal(usernameFor('İlqar Ağayev', taken), 'ilgar.aghayev');
+  assert.equal(usernameFor('Xəyal Cəfərov', taken), 'khayal.jafarov');
+  assert.equal(usernameFor('Sadıq Məmmədov', taken), 'sadig.mammadov');
+  assert.equal(usernameFor('Rüstəm Qəhrəmanov-Əli', taken), 'rustam.gahramanov.ali');
   assert.equal(normalizeUsername('  Şəhla Əliyeva '), 'shahla.aliyeva');
-  assert.equal(normalizeUsername('SHAHLA.ALIYEVA'), 'shahla.aliyeva');
+  // what people may type: Azerbaijani spelling or the English username itself
+  assert.ok(loginCandidates('Cavanşir Quliyev').includes('javanshir.guliyev'));
+  assert.ok(loginCandidates('javanshir.guliyev').includes('javanshir.guliyev'));
+  assert.ok(loginCandidates('JAVANSHIR.GULIYEV').includes('javanshir.guliyev'));
+  assert.ok(loginCandidates('Javanshir').includes('javanshir'));
+  assert.ok(loginCandidates('Cavanşir').includes('javanshir'));
+});
+
+test('login works with Azerbaijani or English spelling of username and first name', async () => {
+  const db = createFakeStore();
+  const res = await runDraw(db.client(), ['Cavanşir Quliyev', 'Xəyal Cəfərov', 'Aysel Məmmədova'], META, BASE);
+  assert.deepEqual(res.people.map(p => p.username), ['javanshir.guliyev', 'khayal.jafarov', 'aysel.mammadova']);
+  const p = await activate(db.client(), res.ev, 'Cavanşir Quliyev', 'Javanshir', 'menim-sifrem');
+  assert.equal(p.me, 'Cavanşir Quliyev');
+  assert.equal((await openPortal(db.client(), res.ev, 'javanshir.guliyev', 'menim-sifrem')).me, 'Cavanşir Quliyev');
+  assert.equal((await openPortal(db.client(), res.ev, 'Cavanşir Quliyev', 'menim-sifrem')).me, 'Cavanşir Quliyev');
+  assert.equal((await activate(db.client(), res.ev, 'khayal.jafarov', 'Xəyal', 'menim-sifrem')).me, 'Xəyal Cəfərov');
 });
 
 test('first login uses the person\'s own first name, typed in any reasonable form', async () => {
