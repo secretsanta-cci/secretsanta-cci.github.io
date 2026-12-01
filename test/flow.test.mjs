@@ -190,3 +190,15 @@ test('a re-draw can keep the same event id (same link)', async () => {
   assert.equal(res.ev, 'SameEvent123');
   assert.equal(res.link, `${BASE}#SameEvent123`);
 });
+
+test('first password (the name, in any case or spelling) never opens the portal directly', async () => {
+  const db = createFakeStore();
+  const res = await runDraw(db.client(), ['Cavanşir Quliyev', 'Aysel Məmmədova', 'Nigar Əliyeva'], META, BASE);
+  for (const typed of ['javanshir', 'Javanshir', 'JAVANSHIR', 'Cavanşir', ' javanshir ']) {
+    await assert.rejects(openPortal(db.client(), res.ev, 'javanshir.guliyev', typed));
+    assert.equal(await needsNewPassword(db.client(), res.ev, 'javanshir.guliyev', typed), true);
+  }
+  // after setting a real password, that password opens the portal
+  await activate(db.client(), res.ev, 'javanshir.guliyev', 'javanshir', 'menim-sifrem');
+  assert.equal((await openPortal(db.client(), res.ev, 'javanshir.guliyev', 'menim-sifrem')).me, 'Cavanşir Quliyev');
+});

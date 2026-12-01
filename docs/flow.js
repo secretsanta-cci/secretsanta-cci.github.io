@@ -100,6 +100,12 @@ export async function openPortal(store, event, username, password) {
   const sealed = await store.getAssignment(ev, uid);
   if (!sealed) throw new Error('Bu hesab tapılmadı');
   const a = await open(id.assignKey, sealed);
+  // The first password (the person's own name) only unlocks the "set a new password" step.
+  if (loginCandidates(password).includes(normalizeUsername(firstName(a.me)))) {
+    const e = new Error('İlk girişdə yeni şifrə təyin etməlisən');
+    e.code = 'NEEDS_NEW_PASSWORD';
+    throw e;
+  }
 
   const readWish = async (wid, key) => {
     const c = await store.getWish(ev, wid);
