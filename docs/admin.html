@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Püşk — Gizli Şaxta Baba</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <main class="wide">
+    <p class="brand" style="text-align:center">CCI · Təşkilatçı paneli</p>
+    <h1 class="title" style="text-align:center">Gizli Şaxta Baba — püşk</h1>
+    <div class="ribbon"></div>
+
+    <section class="card" id="setup">
+      <label for="names">İştirakçılar (hər sətirdə bir ad soyad)</label>
+      <textarea id="names" placeholder="Aysel Məmmədova&#10;Rəşad Hüseynov&#10;Nigar Əliyeva"></textarea>
+      <p class="muted small" id="count">0 nəfər</p>
+      <div class="row">
+        <div><label for="event">Tədbirin adı</label><input id="event" value="CCI Gizli Şaxta Baba" maxlength="80"></div>
+        <div><label for="budget">Büdcə</label><input id="budget" placeholder="məs. 30 AZN" maxlength="80"></div>
+        <div><label for="date">Hədiyyə günü</label><input id="date" placeholder="məs. 27.12.2026" maxlength="80"></div>
+      </div>
+      <button class="btn" id="go">🎲 Püşk at</button>
+      <div class="progress hidden" id="prog"><span id="bar"></span></div>
+      <p class="muted small" id="progtxt"></p>
+      <p class="error" id="err" role="alert"></p>
+      <p class="notice">Cütlər heç yerdə göstərilmir və bazada şifrəli saxlanılır. Hər kəs birdəfəlik kodla girib <b>öz şifrəsini</b> təyin edir, kod da həmin an yanır. Püşk zamanı səhifəni bağlama, bitəndən sonra CSV-ni mütləq yüklə.</p>
+    </section>
+
+    <section class="card hidden" id="done" style="margin-top:18px">
+      <h2 style="margin-top:0">Hazırdır — <span id="n"></span> nəfər</h2>
+      <label>Hamıya göndəriləcək ümumi link</label>
+      <div class="linkbox"><code id="link"></code><button class="btn sm" id="copylink">Kopyala</button></div>
+      <p class="muted small">Hər kəsə ayrıca: ümumi link + öz istifadəçi adı + öz kodu. Başqasının kodunu istifadə etmə: həmin şəxs dərhal "kod artıq istifadə olunub" görəcək.</p>
+      <button class="btn" id="csv">⬇ CSV yüklə (Excel)</button>
+      <table>
+        <thead><tr><th>#</th><th>Ad soyad</th><th>İstifadəçi adı</th><th>Birdəfəlik kod</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>Şirkətdaxili Yeni il oyunu · rəsmi korporativ sayt deyil</footer>
+  <script type="module" src="admin.js"></script>
+  <script src="snow.js" defer></script>
+</body>
+</html>

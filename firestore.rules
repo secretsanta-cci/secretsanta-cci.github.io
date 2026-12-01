@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function okEvent(ev) { return ev.size() == 12; }
+
+    // Encrypted assignment of one account. Only that account reads it.
+    // Written once; deleted when a one-time activation code is used up.
+    match /e/{ev}/a/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && okEvent(ev)
+        && request.resource.data.keys().hasOnly(['c'])
+        && request.resource.data.c is string
+        && request.resource.data.c.size() <= 4000;
+    }
+
+    // Who may write wishlist {wid}. Only the current owner can hand it over
+    // (used once, when a person swaps their code for their own password).
+    match /e/{ev}/o/{wid} {
+      allow create: if signedIn() && okEvent(ev)
+        && request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u == request.auth.uid;
+      allow update: if signedIn() && resource.data.u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u is string
+        && request.resource.data.u.size() <= 128;
+    }
+
+    // Encrypted wishlist. Only its owner writes; any signed-in user may fetch it,
+    // but only the owner's Santa has the key to read it.
+    match /e/{ev}/w/{wid} {
+      allow get: if signedIn();
+      allow create, update: if signedIn() && okEvent(ev)
+        && get(/databases/$(database)/documents/e/$(ev)/o/$(wid)).data.u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['c'])
+        && request.resource.data.c is string
+        && request.resource.data.c.size() <= 6000;
+    }
+    // Everything else, including listing collections, is denied.
+  }
+}
