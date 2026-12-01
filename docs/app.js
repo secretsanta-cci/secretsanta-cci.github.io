@@ -51,7 +51,6 @@ $('f-first').addEventListener('submit', e => {
 
 function enter() {
   for (const id of ['in-pw', 'fi-pw', 'fi-pw2', 'fi-code']) $(id).value = '';
-  if (portal.meta.e) { $('event').textContent = portal.meta.e; document.title = portal.meta.e; }
   $('greet').textContent = `Salam, ${portal.me}! Hədiyyəni açmaq üçün qutuya toxun`;
   $('who').textContent = portal.receiver;
   $('budget').textContent = portal.meta.b ? `Büdcə: ${portal.meta.b}` : '';

@@ -24,7 +24,7 @@
       f.x += f.vx; f.y += f.vy; f.life--;
       if (f.life === Infinity && f.y > h) { f.y = -5; f.x = Math.random() * w; }
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7);
-      ctx.fillStyle = f.gold ? 'rgba(232,184,74,.95)' : 'rgba(255,255,255,.85)';
+      ctx.fillStyle = f.gold ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,.85)';
       ctx.fill();
     }
     requestAnimationFrame(tick);

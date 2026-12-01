@@ -6,14 +6,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="origin">
   <meta name="robots" content="noindex, nofollow">
-  <title>Gizli Şaxta Baba</title>
+  <title>Secret Santa · CCI Azerbaijan</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
+  <svg class="waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true"><path d="M0,210 C260,120 520,300 780,200 C1040,100 1240,230 1440,170 L1440,250 C1230,300 1040,170 780,260 C520,350 260,190 0,280 Z"/><path class="thin" d="M0,300 C300,230 560,330 820,270 C1080,210 1260,290 1440,250 L1440,262 C1260,302 1080,224 820,284 C560,344 300,246 0,314 Z"/></svg>
   <main>
-    <p class="brand">CCI · Yeni il 2027</p>
-    <h1 class="title" id="event">Gizli Şaxta Baba</h1>
+    <p class="brand">CCI Azerbaijan · Yeni il 2027</p>
+    <h1 class="title" id="event">Secret Santa</h1>
     <div class="ribbon"></div>
 
     <section class="card" id="login">
@@ -54,7 +55,7 @@
 
     <div class="stack reveal" id="result" aria-live="polite">
       <section class="card">
-        <p class="label">Sən Gizli Şaxta Babasısan:</p>
+        <p class="label">Sən bu şəxsin Secret Santa-sısan:</p>
         <p class="who" id="who"></p>
         <ul class="facts"><li id="budget"></li><li id="date"></li></ul>
         <h2 class="section-title">Onun wishlisti</h2>
@@ -80,7 +81,7 @@
       <p class="muted" id="fatal-msg"></p>
     </section>
   </main>
-  <footer>Şirkətdaxili Yeni il oyunu · rəsmi korporativ sayt deyil</footer>
+  <footer>CCI Azerbaijan əməkdaşları üçün daxili Yeni il oyunu · rəsmi korporativ sayt deyil</footer>
   <script type="module" src="app.js"></script>
   <script src="snow.js" defer></script>
 </body>

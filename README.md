@@ -1,4 +1,4 @@
-# CCI Gizli Şaxta Baba
+# CCI Azerbaijan Secret Santa
 
 Şirkətdaxili Secret Santa. Sayt: GitHub Pages (`docs/`), baza: Firebase (`cci-santa`).
 
