@@ -83,8 +83,9 @@ function drum(el, finalName, ms = 4200) {
   strip.className = 'drum-strip';
   for (const n of seq) { const d = document.createElement('div'); d.className = 'drum-item'; d.textContent = n; strip.append(d); }
   el.append(strip);
-  const itemH = strip.firstChild.getBoundingClientRect().height;
-  const total = (seq.length - 3) * itemH; // winner ends in the middle row
+  const itemH = strip.firstChild.offsetHeight; // layout size, not affected by the card's opening animation
+  const winner = strip.children[seq.length - 2];
+  const total = winner.offsetTop - itemH; // winner ends exactly in the middle row
   const ease = k => 1 - Math.pow(1 - k, 4); // fast start, long slow ending
   const t0 = performance.now();
   let lastIdx = -1;
@@ -96,6 +97,10 @@ function drum(el, finalName, ms = 4200) {
       if (idx !== lastIdx) { lastIdx = idx; if (k < 1) tick(0); }
       if (k < 1) return requestAnimationFrame(frame);
       tick(0, true); // "tap" — stopped
+      // what is really visible in the middle of the window (used by the automated check)
+      const mid = el.getBoundingClientRect(), cy = mid.top + mid.height / 2;
+      const shown = [...strip.children].find(d => { const r = d.getBoundingClientRect(); return r.top <= cy && r.bottom >= cy; });
+      el.dataset.stoppedOn = shown ? shown.textContent : '';
       el.classList.remove('drum');
       el.textContent = finalName;
       done();
