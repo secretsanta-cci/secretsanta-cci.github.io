@@ -7,3 +7,6 @@ export const firebaseConfig = {
   messagingSenderId: '203490304313',
   appId: '1:203490304313:web:993865493b40645ce988e8',
 };
+
+// Shown to everyone; overrides what was set at draw time. Not secret.
+export const eventInfo = { budget: '20 AZN', date: 'OneTeam günü · 19.12.2026' };

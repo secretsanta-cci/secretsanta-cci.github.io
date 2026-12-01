@@ -1,4 +1,4 @@
-import { firebaseConfig } from './config.js';
+import { firebaseConfig, eventInfo } from './config.js';
 import { createStore } from './store.js';
 import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js';
 import { parseEvent } from './santa-core.js';
@@ -53,8 +53,9 @@ function enter() {
   for (const id of ['in-pw', 'fi-pw', 'fi-pw2']) $(id).value = '';
   $('greet').textContent = `Salam, ${portal.me}! Hədiyyəni açmaq üçün qutuya toxun`;
   $('who').textContent = portal.receiver;
-  $('budget').textContent = portal.meta.b ? `Büdcə: ${portal.meta.b}` : '';
-  $('date').textContent = portal.meta.d ? `Hədiyyə günü: ${portal.meta.d}` : '';
+  const budget = eventInfo?.budget || portal.meta.b, date = eventInfo?.date || portal.meta.d;
+  $('budget').textContent = budget ? `Büdcə: ${budget}` : '';
+  $('date').textContent = date ? `Hədiyyə günü: ${date}` : '';
   show('login', false); show('closed');
 }
 
