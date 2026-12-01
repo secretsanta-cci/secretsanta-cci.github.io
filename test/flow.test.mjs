@@ -183,3 +183,10 @@ test('single login form: name as first password is detected, then a new password
   assert.equal(await needsNewPassword(db.client(), res.ev, 'javanshir.guliyev', 'Cavanşir'), false);
   assert.equal((await openPortal(db.client(), res.ev, 'javanshir.guliyev', 'menim-sifrem')).me, 'Cavanşir Quliyev');
 });
+
+test('a re-draw can keep the same event id (same link)', async () => {
+  const db = createFakeStore();
+  const res = await runDraw(db.client(), ['A', 'B', 'C'], META, BASE, () => {}, 'SameEvent123');
+  assert.equal(res.ev, 'SameEvent123');
+  assert.equal(res.link, `${BASE}#SameEvent123`);
+});

@@ -23,8 +23,8 @@ async function signInAny(store, ev, usernames, secrets) {
 // then writes each
 // giver's encrypted assignment. Returns { ev, link, people: [{ name, username, code }] }.
 // Pairs are never returned or shown.
-export async function runDraw(store, names, meta, base, onProgress = () => {}) {
-  const ev = randomToken(9); // 12 chars
+export async function runDraw(store, names, meta, base, onProgress = () => {}, keepEvent = null) {
+  const ev = keepEvent ? parseEvent(keepEvent) : randomToken(9); // 12 chars
   const m = { e: str(meta.e, 80), b: str(meta.b, 80), d: str(meta.d, 80) };
   const people = new Map();
   const taken = new Set();
