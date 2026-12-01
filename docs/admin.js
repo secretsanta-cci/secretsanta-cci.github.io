@@ -1,7 +1,7 @@
-import { firebaseConfig } from './config.js';
-import { createStore } from './store.js';
-import { runDraw } from './flow.js';
-import { parseNames } from './santa-core.js';
+import { firebaseConfig } from './config.js?v=3';
+import { createStore } from './store.js?v=3';
+import { runDraw } from './flow.js?v=3';
+import { parseNames } from './santa-core.js?v=3';
 
 const $ = id => document.getElementById(id);
 const base = new URL('./', location.href).href;

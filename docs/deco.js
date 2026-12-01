@@ -1,5 +1,5 @@
 // Festive decorations: string lights, hanging baubles, snowy hills with trees, countdown.
-import { eventInfo } from './config.js';
+import { eventInfo } from './config.js?v=3';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, ns) => {

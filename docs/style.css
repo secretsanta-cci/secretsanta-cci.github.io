@@ -164,3 +164,6 @@ main { margin-top: 9vh; }
   background: #fff; font-size: 1.5rem; cursor: pointer; box-shadow: 0 6px 18px rgba(60,0,10,.35); }
 .music-btn[aria-pressed="true"] { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,213,74,.6) } 50% { box-shadow: 0 0 0 10px rgba(255,213,74,0) } }
+
+footer .credit { font-size: .72rem; opacity: .85; }
+footer .credit a { color: #fff; }

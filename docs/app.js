@@ -1,7 +1,7 @@
-import { firebaseConfig, eventInfo } from './config.js';
-import { createStore } from './store.js';
-import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js';
-import { parseEvent } from './santa-core.js';
+import { firebaseConfig, eventInfo } from './config.js?v=3';
+import { createStore } from './store.js?v=3';
+import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=3';
+import { parseEvent } from './santa-core.js?v=3';
 
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('hidden', !on);

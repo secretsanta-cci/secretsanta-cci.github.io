@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com; media-src https://upload.wikimedia.org; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="origin">
   <meta name="robots" content="noindex, nofollow">
   <title>Secret Santa · CCI Azerbaijan</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -76,10 +76,10 @@
       <p class="muted" id="fatal-msg"></p>
     </section>
   </main>
-  <footer>CCI Azerbaijan əməkdaşları üçün daxili Yeni il oyunu · rəsmi korporativ sayt deyil</footer>
-  <script type="module" src="app.js"></script>
-  <script src="snow.js" defer></script>
-  <script type="module" src="deco.js"></script>
-  <script src="music.js" defer></script>
+  <footer>CCI Azerbaijan əməkdaşları üçün daxili Yeni il oyunu · rəsmi korporativ sayt deyil<br><span class="credit">Musiqi: "Jingle Bells" — Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></footer>
+  <script type="module" src="app.js?v=3"></script>
+  <script src="snow.js?v=3" defer></script>
+  <script type="module" src="deco.js?v=3"></script>
+  <script src="music.js?v=3" defer></script>
 </body>
 </html>
