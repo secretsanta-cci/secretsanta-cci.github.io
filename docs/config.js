@@ -10,3 +10,6 @@ export const firebaseConfig = {
 
 // Shown to everyone; overrides what was set at draw time. Not secret.
 export const eventInfo = { budget: '30 AZN', date: 'OneTeam günü · 19.12.2026', dayISO: '2026-12-19' };
+
+// Names shown spinning on the reveal drum (public list; says nothing about who gives to whom).
+export const participants = ["Zöhrab Əkbərov", "Natəvan Babayeva", "Zarina Seyidova", "Aytən Rzayeva", "Kamal Muradov", "Hamlet Qarayev", "Aygül Babazadə", "Toğrul Vəliyev", "Rüfət Rzayev", "Lalə İsayeva", "Sadıq Məmmədov", "Gülen İbrahimzadə", "Ayla Quliyeva", "Fatimə Balakişiyeva", "Türkan Manaflı", "Gülay Əliyeva", "Solmaz Muradlı", "Aybəniz Kazımova", "Ləman Mustafayeva", "Şəbnəm Əhmədova", "Aydan Məmmədova", "Tünzalə Teymurlu", "Cavanşir Quliyev", "Fatimə Şammədzadə", "Anar Məlikov", "Anar Rəcəbli", "Xəyalə Tağızadə", "Oruc Əkbərov", "Aidə İbadova", "Nəcibə Məmmədova", "Fatimə Mahmudzadə"];

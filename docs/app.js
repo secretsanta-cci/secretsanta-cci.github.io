@@ -1,7 +1,7 @@
-import { firebaseConfig, eventInfo } from './config.js?v=6';
-import { createStore } from './store.js?v=6';
-import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=6';
-import { parseEvent } from './santa-core.js?v=6';
+import { firebaseConfig, eventInfo, participants } from './config.js?v=8';
+import { createStore } from './store.js?v=8';
+import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=8';
+import { parseEvent } from './santa-core.js?v=8';
 
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
@@ -58,15 +58,47 @@ function enter() {
   show('login', false); show('closed');
 }
 
-// Name appears like a slot machine: random letters settle one by one into the real name.
-function scramble(el, text, ms = 1600) {
-  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZƏÖÜĞŞÇİ';
+// Prize drum: everyone's names spin past fast, slow down with a tick per name, and stop on the receiver.
+let actx;
+function tick(t, loud = false) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t;
+    o.type = 'square'; o.frequency.value = loud ? 520 : 1600;
+    g.gain.setValueAtTime(loud ? .25 : .06, at); g.gain.exponentialRampToValueAtTime(.0001, at + (loud ? .25 : .03));
+    o.connect(g).connect(actx.destination); o.start(at); o.stop(at + .3);
+  } catch { /* no sound, no problem */ }
+}
+
+function drum(el, finalName, ms = 4200) {
+  const pool = (participants || []).filter(n => n !== finalName && n !== portal.me);
+  const seq = [];
+  for (let i = 0; i < 34; i++) seq.push(pool.length ? pool[Math.floor(Math.random() * pool.length)] : '🎁');
+  seq.push(finalName);
+  const filler = pool.length ? pool[Math.floor(Math.random() * pool.length)] : '🎁';
+  seq.push(filler); // one name below the winner, so the window stays full
+  el.textContent = '';
+  el.classList.add('drum');
+  const strip = document.createElement('div');
+  strip.className = 'drum-strip';
+  for (const n of seq) { const d = document.createElement('div'); d.className = 'drum-item'; d.textContent = n; strip.append(d); }
+  el.append(strip);
+  const itemH = strip.firstChild.getBoundingClientRect().height;
+  const total = (seq.length - 3) * itemH; // winner ends in the middle row
+  const ease = k => 1 - Math.pow(1 - k, 4); // fast start, long slow ending
   const t0 = performance.now();
+  let lastIdx = -1;
   return new Promise(done => {
     (function frame(now) {
-      const k = Math.min(1, (now - t0) / ms), fixed = Math.floor(k * text.length);
-      el.textContent = [...text].map((ch, i) => i < fixed || ch === ' ' ? ch : abc[Math.floor(Math.random() * abc.length)]).join('');
-      if (k < 1) requestAnimationFrame(frame); else { el.textContent = text; done(); }
+      const k = Math.min(1, (now - t0) / ms), y = ease(k) * total;
+      strip.style.transform = `translateY(${-y}px)`;
+      const idx = Math.floor(y / itemH + .5);
+      if (idx !== lastIdx) { lastIdx = idx; if (k < 1) tick(0); }
+      if (k < 1) return requestAnimationFrame(frame);
+      tick(0, true); // "tap" — stopped
+      el.classList.remove('drum');
+      el.textContent = finalName;
+      done();
     })(t0);
   });
 }
@@ -92,7 +124,7 @@ $('gift').addEventListener('click', async () => {
   $('result').classList.add('show');
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   await wait(300);
-  if (!reduce) await scramble($('who'), portal.receiver); else $('who').textContent = portal.receiver;
+  if (!reduce) await drum($('who'), portal.receiver); else $('who').textContent = portal.receiver;
   $('who').classList.add('landed');
   window.dispatchEvent(new Event('santa:burst'));
   loadTheirWish();
