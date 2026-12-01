@@ -54,7 +54,7 @@ function render() {
   $('setup').classList.add('hidden'); $('done').classList.remove('hidden');
 }
 
-const message = p => `Salam, ${p.name}! 🎄 CCI Azerbaijan Secret Santa başladı.\nLink: ${res.link}\nİstifadəçi adı: ${p.username}\nİlk dəfə "İlk giriş" bölməsindən istifadəçi adın və adınla (${p.code}) gir, sonra öz şifrəni təyin et.`;
+const message = p => `Salam, ${p.name}! 🎄 CCI Azerbaijan Secret Santa başladı.\nLink: ${res.link}\nİstifadəçi adı: ${p.username}\nİlk şifrə: ${p.code}\nİlk girişdən sonra sayt səndən yeni şifrə istəyəcək.`;
 
 async function copy(btn, text) {
   try { await navigator.clipboard.writeText(text); btn.textContent = 'Kopyalandı ✓'; }
@@ -68,7 +68,7 @@ const cell = v => {
   return `"${s.replace(/"/g, '""')}"`;
 };
 $('csv').addEventListener('click', () => {
-  const rows = [['Ad soyad', 'İstifadəçi adı', 'İlk giriş (ad)', 'Link', 'Mesaj'],
+  const rows = [['Ad soyad', 'İstifadəçi adı', 'İlk şifrə', 'Link', 'Mesaj'],
     ...res.people.map(p => [p.name, p.username, p.code, res.link, message(p)])];
   const blob = new Blob(['﻿' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');

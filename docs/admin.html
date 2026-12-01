@@ -30,17 +30,17 @@
       <div class="progress hidden" id="prog"><span id="bar"></span></div>
       <p class="muted small" id="progtxt"></p>
       <p class="error" id="err" role="alert"></p>
-      <p class="notice">Cütlər heç yerdə göstərilmir və bazada şifrəli saxlanılır. Hər kəs ilk dəfə istifadəçi adı + <b>öz adı</b> ilə girib dərhal <b>öz şifrəsini</b> təyin edir; bundan sonra adla giriş işləmir. Püşk zamanı səhifəni bağlama, bitəndən sonra CSV-ni mütləq yüklə.</p>
+      <p class="notice">Cütlər heç yerdə göstərilmir və bazada şifrəli saxlanılır. Hər kəs ilk dəfə istifadəçi adı + <b>adının ingiliscə yazılışı</b> ilə girir və sayt dərhal <b>yeni şifrə</b> istəyir; bundan sonra adla giriş işləmir. Püşk zamanı səhifəni bağlama, bitəndən sonra CSV-ni mütləq yüklə.</p>
     </section>
 
     <section class="card hidden" id="done" style="margin-top:18px">
       <h2 style="margin-top:0">Hazırdır — <span id="n"></span> nəfər</h2>
       <label>Hamıya göndəriləcək ümumi link</label>
       <div class="linkbox"><code id="link"></code><button class="btn sm" id="copylink">Kopyala</button></div>
-      <p class="muted small">Hər kəsə ayrıca: ümumi link + öz istifadəçi adı. İlk girişi kimsə başqasının adından etsə, əsl sahibi "ilk giriş artıq edilib" görəcək.</p>
+      <p class="muted small">Hər kəsə ayrıca: ümumi link + öz istifadəçi adı. İlk girişi kimsə başqasının adından etsə, əsl sahibi adı ilə daxil ola bilməyəcək və bunu sənə deyəcək.</p>
       <button class="btn" id="csv">⬇ CSV yüklə (Excel)</button>
       <table>
-        <thead><tr><th>#</th><th>Ad soyad</th><th>İstifadəçi adı</th><th>İlk giriş (ad)</th><th></th></tr></thead>
+        <thead><tr><th>#</th><th>Ad soyad</th><th>İstifadəçi adı</th><th>İlk şifrə</th><th></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </section>

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseNames, draw, usernameFor, normalizeUsername, loginCandidates } from '../docs/santa-core.js';
-import { runDraw, activate, openPortal } from '../docs/flow.js';
+import { runDraw, activate, openPortal, needsNewPassword } from '../docs/flow.js';
 import { createFakeStore } from './fake-store.mjs';
 
 const BASE = 'https://example.github.io/cci-santa/';
@@ -111,10 +111,10 @@ test('database holds no names, usernames, pairs, wishes or event details in plai
   const res = await runDraw(db.client(), names, META, BASE);
   const portals = await activateAll(db, res.ev, res.people);
   await portals['Aysel Məmmədova'].saveMyWish('Qırmızı termos və kitab');
-  const dump = db.dump().toLowerCase();
-  for (const n of names) for (const part of n.split(' ')) assert.ok(!dump.includes(part.toLowerCase()), `leak: ${part}`);
+  const dump = db.dump(); // ciphertext is random base64, so compare case-sensitively
+  for (const n of names) for (const part of n.split(' ')) assert.ok(!dump.includes(part), `leak: ${part}`);
   for (const r of res.people) for (const part of r.username.split('.')) assert.ok(!dump.includes(part), `leak: ${part}`);
-  for (const w of ['termos', 'azn', 'şaxta']) assert.ok(!dump.includes(w), `leak: ${w}`);
+  for (const w of ['termos', '30 AZN', 'Şaxta', '27.12.2026']) assert.ok(!dump.includes(w), `leak: ${w}`);
 });
 
 test('wishlist length is limited', async () => {
@@ -157,7 +157,7 @@ test('login works with Azerbaijani or English spelling of username and first nam
 test('first login uses the person\'s own first name, typed in any reasonable form', async () => {
   const db = createFakeStore();
   const res = await runDraw(db.client(), ['Şəhla Əliyeva', 'Aysel Məmmədova', 'Çingiz Ömərov'], META, BASE);
-  assert.deepEqual(res.people.map(p => p.code), ['Şəhla', 'Aysel', 'Çingiz']);
+  assert.deepEqual(res.people.map(p => p.code), ['Shahla', 'Aysel', 'Chingiz']);
   const [s, a, c] = res.people;
   assert.equal((await activate(db.client(), res.ev, s.username, 'shahla', 'menim-sifrem')).me, 'Şəhla Əliyeva');
   assert.equal((await activate(db.client(), res.ev, a.username, ' AYSEL ', 'menim-sifrem')).me, 'Aysel Məmmədova');
@@ -167,4 +167,19 @@ test('first login uses the person\'s own first name, typed in any reasonable for
   await assert.rejects(activate(db.client(), res.ev, c.username, 'Çingiz', 'Chingiz!'), /fərqli|addan/);
   // wrong name fails
   await assert.rejects(activate(db.client(), res.ev, c.username, 'Aysel', 'menim-sifrem'), /səhv/);
+});
+
+test('single login form: name as first password is detected, then a new password is required', async () => {
+  const db = createFakeStore();
+  const res = await runDraw(db.client(), ['Cavanşir Quliyev', 'Aysel Məmmədova', 'Nigar Əliyeva'], META, BASE);
+  // first time: password field contains the first name
+  assert.equal(res.people[0].code, 'Javanshir');
+  assert.equal(await needsNewPassword(db.client(), res.ev, 'javanshir.guliyev', 'Javanshir'), true);
+  assert.equal(await needsNewPassword(db.client(), res.ev, 'javanshir.guliyev', 'Cavanşir'), true);
+  assert.equal(await needsNewPassword(db.client(), res.ev, 'javanshir.guliyev', 'Yanlis'), false);
+  const p = await activate(db.client(), res.ev, 'javanshir.guliyev', 'Cavanşir', 'menim-sifrem');
+  assert.equal(p.me, 'Cavanşir Quliyev');
+  // afterwards the name no longer counts as a first login, the own password works
+  assert.equal(await needsNewPassword(db.client(), res.ev, 'javanshir.guliyev', 'Cavanşir'), false);
+  assert.equal((await openPortal(db.client(), res.ev, 'javanshir.guliyev', 'menim-sifrem')).me, 'Cavanşir Quliyev');
 });

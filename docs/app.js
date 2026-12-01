@@ -1,25 +1,16 @@
 import { firebaseConfig } from './config.js';
 import { createStore } from './store.js';
-import { activate, openPortal, MIN_PASSWORD } from './flow.js';
+import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js';
 import { parseEvent } from './santa-core.js';
 
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
-let store, ev, portal;
+let store, ev, portal, pending = null;
 
 function fatal(msg) {
   show('login', false); show('closed', false);
   $('fatal-msg').textContent = msg; show('fatal');
 }
-
-function tab(first) {
-  $('tab-in').setAttribute('aria-selected', String(!first));
-  $('tab-first').setAttribute('aria-selected', String(first));
-  show('f-in', !first); show('f-first', first);
-  $('err').textContent = '';
-}
-$('tab-in').addEventListener('click', () => tab(false));
-$('tab-first').addEventListener('click', () => tab(true));
 
 async function busy(form, fn) {
   const btn = form.querySelector('button[type=submit]');
@@ -33,24 +24,33 @@ async function busy(form, fn) {
 $('f-in').addEventListener('submit', e => {
   e.preventDefault();
   busy(e.target, async () => {
-    portal = await openPortal(store, ev, $('in-user').value, $('in-pw').value);
-    enter();
+    const user = $('in-user').value, pw = $('in-pw').value;
+    try { portal = await openPortal(store, ev, user, pw); return enter(); } catch { /* maybe first login */ }
+    if (await needsNewPassword(store, ev, user, pw)) {
+      pending = { user, name: pw };
+      $('in-pw').value = '';
+      show('f-in', false); show('f-new');
+      $('fi-pw').focus();
+      return;
+    }
+    throw new Error('İstifadəçi adı və ya şifrə səhvdir. İlk dəfə girirsənsə, şifrə yerinə adını ingiliscə yaz (məs. Javanshir).');
   });
 });
 
-$('f-first').addEventListener('submit', e => {
+$('f-new').addEventListener('submit', e => {
   e.preventDefault();
   busy(e.target, async () => {
     const pw = $('fi-pw').value;
     if (pw.length < MIN_PASSWORD) throw new Error(`Şifrə ən azı ${MIN_PASSWORD} simvol olmalıdır`);
     if (pw !== $('fi-pw2').value) throw new Error('Şifrələr eyni deyil');
-    portal = await activate(store, ev, $('fi-user').value, $('fi-code').value.trim(), pw);
+    portal = await activate(store, ev, pending.user, pending.name, pw);
+    pending = null;
     enter();
   });
 });
 
 function enter() {
-  for (const id of ['in-pw', 'fi-pw', 'fi-pw2', 'fi-code']) $(id).value = '';
+  for (const id of ['in-pw', 'fi-pw', 'fi-pw2']) $(id).value = '';
   $('greet').textContent = `Salam, ${portal.me}! Hədiyyəni açmaq üçün qutuya toxun`;
   $('who').textContent = portal.receiver;
   $('budget').textContent = portal.meta.b ? `Büdcə: ${portal.meta.b}` : '';

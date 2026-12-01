@@ -33,8 +33,9 @@ export async function runDraw(store, names, meta, base, onProgress = () => {}) {
 
   for (const name of names) {
     const username = usernameFor(name, taken);
-    const code = firstName(name);
-    const id = await identity(ev, username, normalizeUsername(code));
+    const key = normalizeUsername(firstName(name));              // e.g. "javanshir"
+    const code = key.charAt(0).toUpperCase() + key.slice(1);     // first password shown: "Javanshir"
+    const id = await identity(ev, username, key);
     const uid = await store.createUser(id.email, id.password);
     const wid = randomToken(12);             // id of this person's wishlist
     const wk = randomToken(32);              // key of this person's wishlist
@@ -116,4 +117,12 @@ export async function openPortal(store, event, username, password) {
       await store.putWish(ev, a.mw, await seal(a.mk, { t }));
     },
   };
+}
+
+// True when what was typed as password is the person's first name and the first login
+// has not been done yet. Changes nothing.
+export async function needsNewPassword(store, event, username, typed) {
+  const ev = parseEvent(event);
+  const hit = await signInAny(store, ev, loginCandidates(username), loginCandidates(typed));
+  return !!hit && !!(await store.getAssignment(ev, hit.uid));
 }

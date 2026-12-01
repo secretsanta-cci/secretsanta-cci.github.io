@@ -18,23 +18,17 @@
     <div class="ribbon"></div>
 
     <section class="card" id="login">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" id="tab-in" aria-selected="true">Daxil ol</button>
-        <button type="button" role="tab" id="tab-first" aria-selected="false">İlk giriş</button>
-      </div>
       <form id="f-in" novalidate>
         <label for="in-user">İstifadəçi adı</label>
-        <input id="in-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs. aysel.mammadova" required>
+        <input id="in-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs. javanshir.guliyev" required>
         <label for="in-pw">Şifrə</label>
         <input id="in-pw" type="password" autocomplete="current-password" required>
+        <p class="muted small" style="margin:8px 0 0">İlk dəfə girirsənsə, şifrə yerinə adını ingiliscə yaz (məs. Javanshir). Sonra sayt səndən yeni şifrə istəyəcək.</p>
         <button class="btn full" type="submit">Daxil ol</button>
       </form>
-      <form id="f-first" class="hidden" novalidate>
-        <p class="muted small" style="margin:8px 0 0">İlk dəfə istifadəçi adın və öz adınla gir, sonra öz şifrəni təyin et. Bundan sonra adınla giriş işləməyəcək. Şifrəni heç kim, təşkilatçı da bilməyəcək.</p>
-        <label for="fi-user">İstifadəçi adı</label>
-        <input id="fi-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs. aysel.mammadova" required>
-        <label for="fi-code">Adın</label>
-        <input id="fi-code" autocomplete="off" spellcheck="false" placeholder="məs. Aysel" required>
+      <form id="f-new" class="hidden" novalidate>
+        <h2 class="section-title" style="margin-top:0">Yeni şifrə təyin et</h2>
+        <p class="muted small" style="margin:4px 0 0">Bundan sonra adınla giriş işləməyəcək. Şifrəni heç kim, təşkilatçı da bilməyəcək.</p>
         <label for="fi-pw">Yeni şifrə (ən azı 8 simvol, adından fərqli)</label>
         <input id="fi-pw" type="password" autocomplete="new-password" minlength="8" required>
         <label for="fi-pw2">Yeni şifrə təkrar</label>
