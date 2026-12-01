@@ -113,3 +113,54 @@ input:focus, textarea:focus { outline: none; border-color: var(--red); box-shado
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
 .btn.ghost { box-shadow: none; }
 .hint { font-weight: 600; }
+
+/* ---------- New Year decorations ---------- */
+:root { --gold2: #ffd54a; --pine: #0f5132; }
+body { background:
+  radial-gradient(ellipse at 50% -10%, rgba(255,213,74,.28), transparent 55%),
+  radial-gradient(circle at 15% 30%, rgba(255,255,255,.08) 0 2px, transparent 3px),
+  radial-gradient(circle at 80% 22%, rgba(255,255,255,.08) 0 2px, transparent 3px),
+  var(--red); }
+main { margin-top: 9vh; }
+@media (max-width: 640px) { main { margin-top: 12vh; } }
+.title { text-shadow: 0 3px 0 rgba(0,0,0,.12), 0 0 28px rgba(255,213,74,.45); }
+.title::before, .title::after { content: "✦"; color: var(--gold2); font-size: .45em; vertical-align: middle; margin: 0 .35em; text-shadow: 0 0 12px rgba(255,213,74,.9); animation: twinkle 2.4s ease-in-out infinite; }
+.title::after { animation-delay: 1.2s; }
+.brand::before { content: "❄ "; } .brand::after { content: " ❄"; }
+.countdown { display: inline-block; margin: 10px 0 0; padding: 7px 16px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,213,74,.6); color: #fff; font-weight: 700; font-size: .95rem; backdrop-filter: blur(2px); }
+.ribbon { margin-bottom: 18px; }
+
+.lights { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 2; pointer-events: none; overflow: visible; }
+.lights .wire { fill: none; stroke: #1b1b1b; stroke-width: 2; opacity: .55; }
+.lights .cap { fill: #2b2b2b; }
+.lights .bulb ellipse { fill: var(--c); filter: drop-shadow(0 0 6px var(--c)); animation: glow 1.75s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes glow { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .4; transform: scale(.8) } }
+
+.baubles { position: fixed; top: 0; left: 0; right: 0; height: 0; z-index: 1; pointer-events: none; }
+.bauble { position: absolute; top: 0; transform-origin: top center; animation: sway 4s ease-in-out infinite alternate; animation-delay: var(--d); }
+.bauble .string { display: block; width: 2px; height: var(--len); margin: 0 auto; background: rgba(255,255,255,.7); }
+.bauble .ball { display: block; width: 34px; height: 34px; margin: -2px 0 0 -16px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #fff 0 12%, var(--c) 13% 60%, rgba(0,0,0,.25) 100%);
+  box-shadow: 0 6px 14px rgba(60,0,10,.35); position: relative; }
+.bauble .ball::before { content: ""; position: absolute; top: -6px; left: 11px; width: 12px; height: 8px; border-radius: 2px; background: #c9a227; }
+@keyframes sway { from { transform: rotate(-4deg) } to { transform: rotate(4deg) } }
+@media (max-width: 640px) { .bauble:nth-child(2), .bauble:nth-child(3) { display: none } .bauble .ball { width: 26px; height: 26px; margin-left: -12px } .bauble .ball::before { left: 7px } }
+
+.waves path { fill: #ffffff; }
+.waves path.thin { fill: rgba(255,255,255,.75); }
+.waves .tree polygon:first-child { fill: var(--pine); }
+.waves .tree .trunk { fill: #5b3a1e; }
+.waves .tree .star { fill: var(--gold2); }
+
+.gift .box::before, .gift .lid::before { background: linear-gradient(90deg, #c9a227, var(--gold2), #c9a227); }
+.gift .bow::before, .gift .bow::after { border-color: var(--gold2); }
+.card { border-top: 6px solid transparent; border-image: repeating-linear-gradient(135deg, #e4002b 0 14px, #fff 14px 28px, #0f5132 28px 42px, #fff 42px 56px) 6; }
+.card { border-radius: var(--radius); }
+
+@media (prefers-reduced-motion: reduce) { .lights .bulb ellipse, .bauble, .title::before, .title::after { animation: none } }
+
+.music-btn { position: fixed; right: 16px; bottom: 16px; z-index: 5; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold2);
+  background: #fff; font-size: 1.5rem; cursor: pointer; box-shadow: 0 6px 18px rgba(60,0,10,.35); }
+.music-btn[aria-pressed="true"] { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,213,74,.6) } 50% { box-shadow: 0 0 0 10px rgba(255,213,74,0) } }

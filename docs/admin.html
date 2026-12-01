@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://*.googleapis.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="origin">
   <meta name="robots" content="noindex, nofollow">
   <title>Püşk · Secret Santa · CCI Azerbaijan</title>
@@ -15,6 +15,7 @@
   <main class="wide">
     <p class="brand" style="text-align:center">CCI Azerbaijan · Təşkilatçı paneli</p>
     <h1 class="title" style="text-align:center">Secret Santa — püşk</h1>
+    <p class="countdown" id="countdown" hidden style="display:block;width:max-content;margin:6px auto 0"></p>
     <div class="ribbon"></div>
 
     <section class="card" id="setup">
@@ -48,5 +49,7 @@
   <footer>CCI Azerbaijan əməkdaşları üçün daxili Yeni il oyunu · rəsmi korporativ sayt deyil</footer>
   <script type="module" src="admin.js"></script>
   <script src="snow.js" defer></script>
+  <script type="module" src="deco.js"></script>
+  <script src="music.js" defer></script>
 </body>
 </html>

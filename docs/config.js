@@ -9,4 +9,4 @@ export const firebaseConfig = {
 };
 
 // Shown to everyone; overrides what was set at draw time. Not secret.
-export const eventInfo = { budget: '20 AZN', date: 'OneTeam günü · 19.12.2026' };
+export const eventInfo = { budget: '20 AZN', date: 'OneTeam günü · 19.12.2026', dayISO: '2026-12-19' };
