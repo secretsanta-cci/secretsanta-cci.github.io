@@ -1,15 +1,17 @@
 // Draw, first-login activation and participant portal on top of a store
 // (Firebase in the site, an in-memory fake in tests).
 import {
-  draw, deriveIdentity, seal, open, randomToken, usernameFor, newPassword,
+  draw, deriveIdentity, seal, open, randomToken, usernameFor,
   parseEvent, secretFromLogin, normalizeUsername, MAX_WISH,
 } from './santa-core.js';
 
 export const MIN_PASSWORD = 8;
+const firstName = name => String(name).trim().split(/\s+/)[0];
 const str = (v, n) => String(v ?? '').slice(0, n);
 const identity = async (ev, username, secret) => deriveIdentity(await secretFromLogin(ev, normalizeUsername(username), secret));
 
-// Creates one activation account per person (username + one-time code), then writes each
+// Creates one activation account per person (username + their first name for the first login),
+// then writes each
 // giver's encrypted assignment. Returns { ev, link, people: [{ name, username, code }] }.
 // Pairs are never returned or shown.
 export async function runDraw(store, names, meta, base, onProgress = () => {}) {
@@ -22,8 +24,8 @@ export async function runDraw(store, names, meta, base, onProgress = () => {}) {
 
   for (const name of names) {
     const username = usernameFor(name, taken);
-    const code = newPassword();
-    const id = await identity(ev, username, code);
+    const code = firstName(name);
+    const id = await identity(ev, username, normalizeUsername(code));
     const uid = await store.createUser(id.email, id.password);
     const wid = randomToken(12);             // id of this person's wishlist
     const wk = randomToken(32);              // key of this person's wishlist
@@ -50,15 +52,16 @@ export async function runDraw(store, names, meta, base, onProgress = () => {}) {
 // Moves the assignment to the new password, then burns the code.
 export async function activate(store, event, username, code, newPw) {
   const ev = parseEvent(event);
+  const nameKey = normalizeUsername(code);
+  if (normalizeUsername(newPw) === nameKey) throw new Error('Yeni şifrə adından fərqli olmalıdır');
   if (String(newPw).length < MIN_PASSWORD) throw new Error(`Şifrə ən azı ${MIN_PASSWORD} simvol olmalıdır`);
-  if (newPw === code) throw new Error('Yeni şifrə koddan fərqli olmalıdır');
 
-  const a = await identity(ev, username, code);
+  const a = await identity(ev, username, nameKey);
   let uidA;
   try { uidA = await store.signIn(a.email, a.password); }
-  catch { throw new Error('İstifadəçi adı və ya kod səhvdir, yaxud kod artıq istifadə olunub'); }
+  catch { throw new Error('İstifadəçi adı və ya ad səhvdir, yaxud ilk giriş artıq edilib'); }
   const sealed = await store.getAssignment(ev, uidA);
-  if (!sealed) throw new Error('Kod artıq istifadə olunub');
+  if (!sealed) throw new Error('İlk giriş artıq edilib');
   const payload = await open(a.assignKey, sealed);
 
   const b = await identity(ev, username, newPw);

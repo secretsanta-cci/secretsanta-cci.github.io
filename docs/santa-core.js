@@ -65,12 +65,6 @@ export function usernameFor(name, taken) {
   taken.add(u);
   return u;
 }
-const PW_CHARS = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no l, I, O, 0, 1
-export function newPassword(len = 10) {
-  let s = '';
-  for (let i = 0; i < len; i++) s += PW_CHARS[randomInt(PW_CHARS.length)];
-  return s;
-}
 export function parseEvent(hash) {
   const ev = String(hash || '').replace(/^#/, '');
   if (!/^[A-Za-z0-9_-]{12}$/.test(ev)) throw new Error('Link pozulub');

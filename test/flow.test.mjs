@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNames, draw, usernameFor, normalizeUsername, newPassword } from '../docs/santa-core.js';
+import { parseNames, draw, usernameFor, normalizeUsername } from '../docs/santa-core.js';
 import { runDraw, activate, openPortal } from '../docs/flow.js';
 import { createFakeStore } from './fake-store.mjs';
 
@@ -40,16 +40,16 @@ test('35 people: activate, then log in with own password; one receiver each, nev
   assert.equal(new Set(seen.values()).size, 35);
 });
 
-test('code is one-time: after activation it no longer works (organiser cannot reuse it)', async () => {
+test('first-login name is one-time: after activation it no longer works', async () => {
   const db = createFakeStore();
   const res = await runDraw(db.client(), ['A', 'B', 'C'], META, BASE);
   const [row, row2] = res.people;
   await activate(db.client(), res.ev, row.username, row.code, 'menim-sifrem');
-  await assert.rejects(activate(db.client(), res.ev, row.username, row.code, 'basqa-sifre'), /kod/i);
+  await assert.rejects(activate(db.client(), res.ev, row.username, row.code, 'basqa-sifre'), /ilk giriş|ad səhv/i);
   await assert.rejects(openPortal(db.client(), res.ev, row.username, row.code), /səhv/);
   // if someone else burned a code first, the real person sees it immediately
   await activate(db.client(), res.ev, row2.username, row2.code, 'ogurlanmis1');
-  await assert.rejects(activate(db.client(), res.ev, row2.username, row2.code, 'esl-sifre-1'), /artıq istifadə/);
+  await assert.rejects(activate(db.client(), res.ev, row2.username, row2.code, 'esl-sifre-1'), /artıq edilib/);
 });
 
 test('wrong password / unknown user / bad event are rejected; typed full name works', async () => {
@@ -69,7 +69,7 @@ test('password rules on activation', async () => {
   const row = res.people[0];
   await assert.rejects(activate(db.client(), res.ev, row.username, row.code, 'qisa'), /8/);
   await assert.rejects(activate(db.client(), res.ev, row.username, row.code, row.code), /fərqli/);
-  await assert.rejects(activate(db.client(), res.ev, row.username, 'yanliskod1', 'menim-sifrem'), /kod/i);
+  await assert.rejects(activate(db.client(), res.ev, row.username, 'Yanlisad', 'menim-sifrem'), /ilk giriş|ad səhv/i);
 });
 
 test('wishlist: only my Santa reads it, works in any activation order, editable', async () => {
@@ -124,7 +124,7 @@ test('wishlist length is limited', async () => {
   await assert.rejects(p.saveMyWish('x'.repeat(1001)), /1000/);
 });
 
-test('usernames: first.last in latin, unique; codes: 10 chars, no look-alike letters', () => {
+test('usernames: first.last in latin, unique', () => {
   const taken = new Set();
   assert.equal(usernameFor('Şəhla Əliyeva', taken), 'shahla.aliyeva');
   assert.equal(usernameFor('Shahla Aliyeva', taken), 'shahla.aliyeva2');
@@ -133,5 +133,19 @@ test('usernames: first.last in latin, unique; codes: 10 chars, no look-alike let
   assert.equal(usernameFor('Rüstəm Qəhrəmanov-Əli', taken), 'rustam.qahramanov.ali');
   assert.equal(normalizeUsername('  Şəhla Əliyeva '), 'shahla.aliyeva');
   assert.equal(normalizeUsername('SHAHLA.ALIYEVA'), 'shahla.aliyeva');
-  for (let i = 0; i < 200; i++) assert.match(newPassword(), /^[a-km-zA-HJ-NP-Z2-9]{10}$/);
+});
+
+test('first login uses the person\'s own first name, typed in any reasonable form', async () => {
+  const db = createFakeStore();
+  const res = await runDraw(db.client(), ['Şəhla Əliyeva', 'Aysel Məmmədova', 'Çingiz Ömərov'], META, BASE);
+  assert.deepEqual(res.people.map(p => p.code), ['Şəhla', 'Aysel', 'Çingiz']);
+  const [s, a, c] = res.people;
+  assert.equal((await activate(db.client(), res.ev, s.username, 'shahla', 'menim-sifrem')).me, 'Şəhla Əliyeva');
+  assert.equal((await activate(db.client(), res.ev, a.username, ' AYSEL ', 'menim-sifrem')).me, 'Aysel Məmmədova');
+  // new password may not be the name itself
+  await assert.rejects(activate(db.client(), res.ev, c.username, 'Çingiz', 'çingiz'), /8|fərqli/);
+  await assert.rejects(activate(db.client(), res.ev, c.username, 'Çingiz', 'abc1234'), /8/);
+  await assert.rejects(activate(db.client(), res.ev, c.username, 'Çingiz', 'Chingiz!'), /fərqli|addan/);
+  // wrong name fails
+  await assert.rejects(activate(db.client(), res.ev, c.username, 'Aysel', 'menim-sifrem'), /səhv/);
 });

@@ -29,12 +29,12 @@
         <button class="btn full" type="submit">Daxil ol</button>
       </form>
       <form id="f-first" class="hidden" novalidate>
-        <p class="muted small" style="margin:8px 0 0">Təşkilatçıdan aldığın birdəfəlik kodla gir və öz şifrəni təyin et. Şifrəni heç kim, təşkilatçı da bilməyəcək.</p>
+        <p class="muted small" style="margin:8px 0 0">İlk dəfə istifadəçi adın və öz adınla gir, sonra öz şifrəni təyin et. Bundan sonra adınla giriş işləməyəcək. Şifrəni heç kim, təşkilatçı da bilməyəcək.</p>
         <label for="fi-user">İstifadəçi adı</label>
         <input id="fi-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs. aysel.mammadova" required>
-        <label for="fi-code">Birdəfəlik kod</label>
-        <input id="fi-code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required>
-        <label for="fi-pw">Yeni şifrə (ən azı 8 simvol)</label>
+        <label for="fi-code">Adın</label>
+        <input id="fi-code" autocomplete="off" spellcheck="false" placeholder="məs. Aysel" required>
+        <label for="fi-pw">Yeni şifrə (ən azı 8 simvol, adından fərqli)</label>
         <input id="fi-pw" type="password" autocomplete="new-password" minlength="8" required>
         <label for="fi-pw2">Yeni şifrə təkrar</label>
         <input id="fi-pw2" type="password" autocomplete="new-password" minlength="8" required>
