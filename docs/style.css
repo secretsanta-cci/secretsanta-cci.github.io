@@ -167,3 +167,7 @@ main { margin-top: 9vh; }
 
 footer .credit { font-size: .72rem; opacity: .85; }
 footer .credit a { color: #fff; }
+
+.music-hint { position: fixed; right: 76px; bottom: 26px; z-index: 5; background: #fff; color: var(--red); font-weight: 700; font-size: .85rem;
+  padding: 7px 12px; border-radius: 999px; border: 2px solid var(--gold2); box-shadow: 0 6px 18px rgba(60,0,10,.3); animation: hintblink 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes hintblink { 0%,100% { opacity: 1 } 50% { opacity: .55 } }

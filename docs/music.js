@@ -4,7 +4,7 @@ const SRC = 'https://upload.wikimedia.org/wikipedia/commons/4/4d/Jingle_Bells_%2
 const audio = new Audio(SRC);
 audio.loop = true;
 audio.volume = 0.5;
-audio.preload = 'none';
+audio.preload = 'auto';
 
 const btn = document.createElement('button');
 btn.className = 'music-btn'; btn.type = 'button'; btn.textContent = '🎵';
@@ -23,8 +23,17 @@ btn.addEventListener('click', e => {
 
 let pref = null;
 try { pref = localStorage.getItem('santa-music'); } catch { /* ignore */ }
+
+const hint = document.createElement('div');
+hint.className = 'music-hint'; hint.textContent = '🎵 Musiqi üçün toxun';
+const hideHint = () => hint.remove();
+
 if (pref !== 'off') {
-  const first = () => { play(); window.removeEventListener('pointerdown', first, true); window.removeEventListener('keydown', first, true); };
-  window.addEventListener('pointerdown', first, true);
-  window.addEventListener('keydown', first, true);
+  const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
+  const first = () => { play(); hideHint(); events.forEach(ev => window.removeEventListener(ev, first, true)); };
+  // 1) try to start right away (works when the browser allows autoplay)
+  audio.play().then(() => { set(true); events.forEach(ev => window.removeEventListener(ev, first, true)); })
+    .catch(() => { set(false); document.body.append(hint); });
+  // 2) otherwise start on the very first touch anywhere on the page
+  events.forEach(ev => window.addEventListener(ev, first, { capture: true, passive: true }));
 }
