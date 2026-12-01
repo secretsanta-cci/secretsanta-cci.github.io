@@ -3,7 +3,7 @@
 import {
   draw, deriveIdentity, seal, open, randomToken, usernameFor,
   parseEvent, secretFromLogin, normalizeUsername, loginCandidates, MAX_WISH,
-} from './santa-core.js?v=5';
+} from './santa-core.js?v=6';
 
 export const MIN_PASSWORD = 8;
 const firstName = name => String(name).trim().split(/\s+/)[0];

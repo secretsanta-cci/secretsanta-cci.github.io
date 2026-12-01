@@ -1,7 +1,7 @@
-import { firebaseConfig, eventInfo } from './config.js?v=5';
-import { createStore } from './store.js?v=5';
-import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=5';
-import { parseEvent } from './santa-core.js?v=5';
+import { firebaseConfig, eventInfo } from './config.js?v=6';
+import { createStore } from './store.js?v=6';
+import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=6';
+import { parseEvent } from './santa-core.js?v=6';
 
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
@@ -83,9 +83,15 @@ $('gift').addEventListener('click', async () => {
   document.querySelector('.stage')?.classList.add('opened');
   window.dispatchEvent(new Event('santa:burst'));
   $('greet').textContent = '';
+  await wait(800);
+  // the box disappears; only the card with the name stays, right under the title
+  $('closed').classList.add('fade-out');
+  await wait(350);
+  show('closed', false);
   $('who').textContent = '';
   $('result').classList.add('show');
-  await wait(350);
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  await wait(300);
   if (!reduce) await scramble($('who'), portal.receiver); else $('who').textContent = portal.receiver;
   $('who').classList.add('landed');
   window.dispatchEvent(new Event('santa:burst'));
