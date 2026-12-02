@@ -182,7 +182,7 @@ function extras() {
   // Santa's sleigh with reindeer flying across the sky every ~22s
   const sl = el('div', { class: 'sleigh', 'aria-hidden': 'true' });
   sl.innerHTML = `<svg viewBox="0 0 260 60" width="${small ? 170 : 260}" height="${small ? 40 : 60}">
-    <g fill="#ffd54a">
+    <g fill="#ffd54a" transform="translate(260 0) scale(-1 1)">
       ${[0, 1, 2].map(i => `<g transform="translate(${i * 52} ${i % 2 ? 4 : 0})">
         <path d="M10 30 Q14 20 26 20 L36 20 Q42 14 44 8 L46 8 L44 16 L50 14 L48 18 Q46 22 42 24 L40 34 L36 34 L34 28 L22 28 L18 36 L14 36 L16 28 Q10 30 10 30 Z"/>
         <path d="M44 8 L40 2 M46 8 L50 2 M41 5 L38 3 M48 5 L52 4" stroke="#ffd54a" stroke-width="1.6" fill="none"/></g>`).join('')}
@@ -232,5 +232,33 @@ function extras() {
       <circle cx="28" cy="16" r="1.4" fill="#fff" opacity=".8"/></svg>`;
     c.append(h);
   });
+  // polar bears: one peeks over each card, a mum and cub sit in the snow (wide screens)
+  const W = '#f8fbff', S = '#c9d4e2';
+  const head = (x, y, r) => `<circle cx="${x - r * .72}" cy="${y - r * .78}" r="${r * .36}" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+    <circle cx="${x + r * .72}" cy="${y - r * .78}" r="${r * .36}" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+    <circle cx="${x - r * .72}" cy="${y - r * .78}" r="${r * .18}" fill="#e3e9f2"/><circle cx="${x + r * .72}" cy="${y - r * .78}" r="${r * .18}" fill="#e3e9f2"/>
+    <circle cx="${x}" cy="${y}" r="${r}" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+    <g class="pb-eyes"><circle cx="${x - r * .36}" cy="${y - r * .12}" r="${r * .12}" fill="#1f2937"/><circle cx="${x + r * .36}" cy="${y - r * .12}" r="${r * .12}" fill="#1f2937"/></g>
+    <ellipse cx="${x}" cy="${y + r * .38}" rx="${r * .46}" ry="${r * .34}" fill="#eef3f8"/>
+    <ellipse cx="${x}" cy="${y + r * .2}" rx="${r * .2}" ry="${r * .14}" fill="#1f2937"/>
+    <path d="M${x - r * .18} ${y + r * .5} Q${x} ${y + r * .62} ${x + r * .18} ${y + r * .5}" stroke="#1f2937" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <circle cx="${x - r * .62}" cy="${y + r * .3}" r="${r * .14}" fill="#ffb3c1" opacity=".7"/><circle cx="${x + r * .62}" cy="${y + r * .3}" r="${r * .14}" fill="#ffb3c1" opacity=".7"/>`;
+  document.querySelectorAll('.card').forEach(c => {
+    const b = el('div', { class: 'peekbear', 'aria-hidden': 'true' });
+    b.innerHTML = `<svg viewBox="0 0 84 56" width="84" height="56">${head(42, 30, 20)}
+      <ellipse cx="16" cy="50" rx="11" ry="6" fill="${W}" stroke="${S}" stroke-width="1.5"/><ellipse cx="68" cy="50" rx="11" ry="6" fill="${W}" stroke="${S}" stroke-width="1.5"/></svg>`;
+    c.append(b);
+  });
+  if (matchMedia('(min-width: 1100px)').matches) {
+    const fam = el('div', { class: 'bears', 'aria-hidden': 'true' });
+    const sit = (x, y, r, scarf) => `<ellipse cx="${x}" cy="${y + r * 1.9}" rx="${r * 1.35}" ry="${r * 1.25}" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+      <ellipse cx="${x - r * .7}" cy="${y + r * 3}" rx="${r * .55}" ry="${r * .35}" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+      <ellipse cx="${x + r * .7}" cy="${y + r * 3}" rx="${r * .55}" ry="${r * .35}" fill="${W}" stroke="${S}" stroke-width="1.5"/>
+      <path d="M${x - r * .9} ${y + r * .85} Q${x} ${y + r * 1.25} ${x + r * .9} ${y + r * .85} L${x + r * .9} ${y + r * 1.15} Q${x} ${y + r * 1.55} ${x - r * .9} ${y + r * 1.15} Z" fill="${scarf}"/>
+      <rect x="${x + r * .3}" y="${y + r * 1.2}" width="${r * .32}" height="${r * .9}" rx="3" fill="${scarf}"/>
+      ${head(x, y, r)}`;
+    fam.innerHTML = `<svg viewBox="0 0 170 130" width="170" height="130">${sit(60, 34, 26, '#e4002b')}${sit(132, 66, 15, '#0f5132')}</svg>`;
+    document.body.append(fam);
+  }
 }
 extras();

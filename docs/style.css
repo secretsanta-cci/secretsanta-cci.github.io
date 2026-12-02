@@ -263,7 +263,7 @@ footer .credit a { color: #fff; }
 .flake { position: absolute; top: -40px; color: #fff; font-size: var(--sz); opacity: .85; animation: fall var(--t) linear infinite; animation-delay: calc(var(--d) * -1); text-shadow: 0 0 6px rgba(255,255,255,.7); }
 @keyframes fall { from { transform: translateY(-40px) rotate(0) } to { transform: translateY(110vh) rotate(360deg) } }
 .sleigh { position: fixed; top: 13vh; left: 0; z-index: 0; pointer-events: none; animation: fly 22s linear infinite; animation-delay: 3s; opacity: 0; filter: drop-shadow(0 0 6px rgba(255,213,74,.7)); }
-@keyframes fly { 0% { transform: translate(105vw, 30px) rotate(-6deg); opacity: 1 } 35% { transform: translate(-320px, -20px) rotate(-6deg); opacity: 1 } 36%, 100% { opacity: 0; transform: translate(-320px, -20px) } }
+@keyframes fly { 0% { transform: translate(105vw, 30px) rotate(6deg); opacity: 1 } 35% { transform: translate(-320px, -20px) rotate(6deg); opacity: 1 } 36%, 100% { opacity: 0; transform: translate(-320px, -20px) } }
 .gifts { position: fixed; bottom: 6px; z-index: 0; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
 .gifts.by-santa { left: 150px; }
 .gifts.by-snowman { right: 290px; }
@@ -283,3 +283,12 @@ footer .credit a { color: #fff; }
   .cd-seg { min-width: 40px; padding: 2px 5px; }
 }
 @media (max-height: 820px) { .bigtree { transform: scale(.8); transform-origin: bottom left; } }
+
+.peekbear { position: absolute; top: -44px; left: 22px; z-index: 2; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.2)); animation: peek 7s ease-in-out infinite; }
+@keyframes peek { 0%, 100% { transform: translateY(0) } 45% { transform: translateY(0) } 55% { transform: translateY(-4px) rotate(-4deg) } 65% { transform: translateY(0) } }
+.pb-eyes { transform-box: fill-box; transform-origin: center; animation: pbblink 5s infinite; }
+@keyframes pbblink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+.bears { position: fixed; bottom: 18px; left: 250px; z-index: 0; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.gifts.by-santa { left: 150px; }
+@media (min-width: 1100px) { .gifts.by-santa { left: 430px; } }
+@media (prefers-reduced-motion: reduce) { .peekbear, .pb-eyes { animation: none } }
