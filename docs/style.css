@@ -253,3 +253,33 @@ footer .credit a { color: #fff; }
 .cd-seg { display: inline-flex; flex-direction: column; align-items: center; min-width: 42px; padding: 3px 6px; border-radius: 10px; background: rgba(255,255,255,.95); color: var(--red); line-height: 1.05; }
 .cd-seg b { font-size: 1.1rem; font-weight: 900; }
 .cd-seg i { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #b0001f; }
+
+/* ---------- more festive bits ---------- */
+.icicles { position: fixed; top: 0; left: 0; width: 100%; height: 34px; z-index: 1; pointer-events: none; }
+.icicles path { fill: rgba(255,255,255,.75); }
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.twk { position: absolute; color: #fff; font-size: calc(10px * var(--s)); opacity: .2; animation: twinkle2 2.6s ease-in-out infinite; animation-delay: var(--d); text-shadow: 0 0 6px #fff; }
+@keyframes twinkle2 { 0%,100% { opacity: .15; transform: scale(.7) } 50% { opacity: .95; transform: scale(1.1) } }
+.flake { position: absolute; top: -40px; color: #fff; font-size: var(--sz); opacity: .85; animation: fall var(--t) linear infinite; animation-delay: calc(var(--d) * -1); text-shadow: 0 0 6px rgba(255,255,255,.7); }
+@keyframes fall { from { transform: translateY(-40px) rotate(0) } to { transform: translateY(110vh) rotate(360deg) } }
+.sleigh { position: fixed; top: 13vh; left: 0; z-index: 0; pointer-events: none; animation: fly 22s linear infinite; animation-delay: 3s; opacity: 0; filter: drop-shadow(0 0 6px rgba(255,213,74,.7)); }
+@keyframes fly { 0% { transform: translate(105vw, 30px) rotate(-6deg); opacity: 1 } 35% { transform: translate(-320px, -20px) rotate(-6deg); opacity: 1 } 36%, 100% { opacity: 0; transform: translate(-320px, -20px) } }
+.gifts { position: fixed; bottom: 6px; z-index: 0; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.gifts.by-santa { left: 150px; }
+.gifts.by-snowman { right: 290px; }
+@media (max-width: 900px) { .gifts.by-snowman { display: none } }
+@media (max-width: 640px) { .gifts.by-santa { left: 92px; transform: scale(.6); transform-origin: bottom left } }
+.bigtree { position: fixed; left: 2vw; bottom: calc(32vh + 30px); z-index: 0; pointer-events: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.3)); }
+@media (max-width: 1100px) { .bigtree { display: none } }
+.bigtree .tb { animation: glow 1.8s ease-in-out infinite; animation-delay: var(--d); }
+.bigtree .topstar { transform-origin: 65px 20px; animation: twinkle 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #ffd54a); }
+.card { position: relative; }
+.holly { position: absolute; top: -14px; right: -10px; z-index: 2; pointer-events: none; transform: rotate(18deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+@media (prefers-reduced-motion: reduce) { .twk, .flake, .sleigh, .bigtree .tb, .bigtree .topstar { animation: none !important } .sleigh, .flake { display: none } }
+
+@media (max-width: 640px) {
+  .countdown { gap: 5px; padding: 7px 10px; }
+  .cd-label { flex-basis: 100%; text-align: center; }
+  .cd-seg { min-width: 40px; padding: 2px 5px; }
+}
+@media (max-height: 820px) { .bigtree { transform: scale(.8); transform-origin: bottom left; } }

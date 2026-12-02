@@ -64,7 +64,7 @@ function countdown() {
     const h = Math.floor(s / 3600); s %= 3600;
     const m = Math.floor(s / 60); s %= 60;
     box.innerHTML = '';
-    box.append('🎁 OneTeam gününə ');
+    const lab = document.createElement('span'); lab.className = 'cd-label'; lab.textContent = '🎁 OneTeam gününə'; box.append(lab);
     for (const [v, u] of [[d, 'gün'], [pad(h), 'saat'], [pad(m), 'dəq'], [pad(s), 'san']]) {
       const seg = document.createElement('span'); seg.className = 'cd-seg';
       const b = document.createElement('b'); b.textContent = v;
@@ -154,3 +154,83 @@ function characters() {
   setTimeout(say, 1500); setInterval(say, 12000);
 }
 characters();
+
+// 6) more festive bits: icicles, twinkling stars, big snowflakes, flying sleigh, gift piles, big tree
+function extras() {
+  const small = matchMedia('(max-width: 640px)').matches;
+  const frag = document.createDocumentFragment();
+
+  // icicles under the string lights
+  const ice = el('svg', { class: 'icicles', viewBox: '0 0 1440 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, true);
+  let d = 'M0,0 ';
+  for (let x = 0; x <= 1440; x += 24) { const h = 10 + ((x * 7) % 26); d += `L${x + 6},0 L${x + 12},${h} L${x + 18},0 `; }
+  ice.append(el('path', { d: d + 'L1440,0 Z' }, true));
+  frag.append(ice);
+
+  // twinkling stars and a few large drifting snowflakes
+  const sky = el('div', { class: 'sky', 'aria-hidden': 'true' });
+  for (let i = 0; i < (small ? 14 : 28); i++) {
+    const st = el('span', { class: 'twk', style: `left:${(i * 37) % 100}%; top:${8 + ((i * 53) % 55)}%; --d:${(i % 7) * .4}s; --s:${.6 + (i % 3) * .3}` });
+    st.textContent = '✦'; sky.append(st);
+  }
+  for (let i = 0; i < (small ? 6 : 12); i++) {
+    const f = el('span', { class: 'flake', style: `left:${(i * 83) % 100}%; --d:${(i * 1.7) % 12}s; --t:${10 + (i % 5) * 3}s; --sz:${14 + (i % 4) * 6}px` });
+    f.textContent = '❄'; sky.append(f);
+  }
+  frag.append(sky);
+
+  // Santa's sleigh with reindeer flying across the sky every ~22s
+  const sl = el('div', { class: 'sleigh', 'aria-hidden': 'true' });
+  sl.innerHTML = `<svg viewBox="0 0 260 60" width="${small ? 170 : 260}" height="${small ? 40 : 60}">
+    <g fill="#ffd54a">
+      ${[0, 1, 2].map(i => `<g transform="translate(${i * 52} ${i % 2 ? 4 : 0})">
+        <path d="M10 30 Q14 20 26 20 L36 20 Q42 14 44 8 L46 8 L44 16 L50 14 L48 18 Q46 22 42 24 L40 34 L36 34 L34 28 L22 28 L18 36 L14 36 L16 28 Q10 30 10 30 Z"/>
+        <path d="M44 8 L40 2 M46 8 L50 2 M41 5 L38 3 M48 5 L52 4" stroke="#ffd54a" stroke-width="1.6" fill="none"/></g>`).join('')}
+      <path d="M150 22 L172 26" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+      <path d="M172 18 L232 18 Q244 18 244 32 L176 32 Q170 32 172 18 Z" fill="#fff"/>
+      <path d="M168 40 L248 40 Q256 40 254 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M182 32 L180 40 M236 32 L238 40" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="214" cy="10" r="7" fill="#fff"/><path d="M206 16 L222 16 L220 24 L208 24 Z" fill="#fff"/>
+    </g></svg>`;
+  frag.append(sl);
+
+  // gift piles next to Santa and the snowman
+  const pile = (cls) => {
+    const g = el('div', { class: `gifts ${cls}`, 'aria-hidden': 'true' });
+    g.innerHTML = `<svg viewBox="0 0 90 60" width="90" height="60">
+      <rect x="2" y="26" width="34" height="32" rx="3" fill="#0f5132"/><rect x="16" y="26" width="6" height="32" fill="#ffd54a"/><rect x="2" y="38" width="34" height="6" fill="#ffd54a"/>
+      <rect x="38" y="16" width="30" height="42" rx="3" fill="#fff"/><rect x="50" y="16" width="6" height="42" fill="#e4002b"/><rect x="38" y="32" width="30" height="6" fill="#e4002b"/>
+      <path d="M53 16 Q44 6 48 4 Q52 2 53 14 Q54 2 58 4 Q62 6 53 16 Z" fill="#e4002b"/>
+      <rect x="66" y="36" width="22" height="22" rx="3" fill="#ffd54a"/><rect x="75" y="36" width="5" height="22" fill="#e4002b"/>
+    </svg>`;
+    return g;
+  };
+  frag.append(pile('by-santa'), pile('by-snowman'));
+
+  // a big decorated tree (wide screens only)
+  if (!small) {
+    const t = el('div', { class: 'bigtree', 'aria-hidden': 'true' });
+    const balls = [[60, 62, '#ffd54a'], [44, 92, '#fff'], [78, 96, '#60a5fa'], [36, 128, '#e4002b'], [62, 126, '#ffd54a'], [88, 130, '#fff'], [30, 162, '#ffd54a'], [56, 160, '#60a5fa'], [84, 166, '#e4002b'], [104, 160, '#ffd54a']];
+    t.innerHTML = `<svg viewBox="0 0 130 210" width="150" height="242">
+      <rect x="56" y="186" width="18" height="22" fill="#5b3a1e"/>
+      <polygon points="65,20 20,90 40,90 10,140 34,140 2,190 128,190 96,140 120,140 90,90 110,90" fill="#0f5132"/>
+      <path d="M32 84 Q65 100 98 82 M22 134 Q65 152 108 132 M12 182 Q65 200 118 180" stroke="#ffd54a" stroke-width="2" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/>
+      ${balls.map(([x, y, c], i) => `<circle class="tb" style="--d:${i * .3}s" cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join('')}
+      <polygon class="topstar" points="65,2 70,15 84,15 73,23 77,36 65,28 53,36 57,23 46,15 60,15" fill="#ffd54a"/>
+    </svg>`;
+    frag.append(t);
+  }
+  document.body.append(frag);
+
+  // holly leaves on every card corner
+  document.querySelectorAll('.card').forEach(c => {
+    const h = el('div', { class: 'holly', 'aria-hidden': 'true' });
+    h.innerHTML = `<svg viewBox="0 0 60 40" width="54" height="36">
+      <path d="M30 22 Q16 4 4 10 Q10 14 8 18 Q14 18 14 24 Q20 20 30 22 Z" fill="#0f5132"/>
+      <path d="M30 22 Q44 4 56 10 Q50 14 52 18 Q46 18 46 24 Q40 20 30 22 Z" fill="#14713f"/>
+      <circle cx="26" cy="24" r="5" fill="#e4002b"/><circle cx="34" cy="24" r="5" fill="#c8102e"/><circle cx="30" cy="18" r="5" fill="#e4002b"/>
+      <circle cx="28" cy="16" r="1.4" fill="#fff" opacity=".8"/></svg>`;
+    c.append(h);
+  });
+}
+extras();
