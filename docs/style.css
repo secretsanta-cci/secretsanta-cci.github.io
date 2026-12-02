@@ -310,10 +310,11 @@ footer .credit a { color: #fff; }
 @media (max-width: 1350px) { .wreath, .sign2027 { display: none } }
 @media (prefers-reduced-motion: reduce) { .hang, .sign2027 { animation: none } }
 @keyframes swing { 0%, 100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
-.village { position: fixed; left: 50%; transform: translateX(-50%); bottom: 150px; z-index: 0; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.village { position: fixed; left: 50%; transform: translateX(-50%); transform-origin: bottom center; bottom: 150px; z-index: 0; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
 .village .win { animation: winglow 3s ease-in-out infinite; }
 @keyframes winglow { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
 .village .smoke { animation: smoke 4s ease-in-out infinite; }
 @keyframes smoke { 0% { transform: translateY(4px); opacity: .9 } 100% { transform: translateY(-10px); opacity: 0 } }
 .greet { position: fixed; left: 50%; transform: translateX(-50%); bottom: 290px; z-index: 0; pointer-events: none; color: #fff; font-weight: 900; font-size: 30px; letter-spacing: .02em; text-shadow: 0 3px 10px rgba(80,0,10,.45); white-space: nowrap; }
 @media (max-width: 1500px) { .canes { display: none } }
+.village.off, .greet.off { display: none !important; }

@@ -361,6 +361,19 @@ function festive() {
     const rib = el('div', { class: 'greet', 'aria-hidden': 'true' });
     rib.textContent = '✨ Yeni iliniz mübarək! ✨';
     frag.append(v, rib);
+    // keep them clear of the page content: hide the greeting, then the village, when there is no room
+    const fit = () => {
+      const foot = document.querySelector('footer');
+      const free = (innerHeight - 150) - (foot ? foot.getBoundingClientRect().bottom + 10 : 0);
+      const sc = Math.min(1, free / 124);                 // shrink the village to the room left
+      v.style.transform = `translateX(-50%) scale(${sc})`;
+      v.classList.toggle('off', sc < .5);
+      rib.classList.toggle('off', free < 124 + 52);       // the greeting needs room above the village
+    };
+    requestAnimationFrame(fit);
+    addEventListener('resize', fit);
+    addEventListener('scroll', fit, { passive: true });
+    new ResizeObserver(fit).observe(document.body);
   }
   document.body.append(frag);
 
