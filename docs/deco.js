@@ -169,11 +169,11 @@ function extras() {
 
   // twinkling stars and a few large drifting snowflakes
   const sky = el('div', { class: 'sky', 'aria-hidden': 'true' });
-  for (let i = 0; i < (small ? 14 : 28); i++) {
+  for (let i = 0; i < (small ? 14 : Math.max(28, Math.round(innerWidth / 36))); i++) {
     const st = el('span', { class: 'twk', style: `left:${(i * 37) % 100}%; top:${8 + ((i * 53) % 55)}%; --d:${(i % 7) * .4}s; --s:${.6 + (i % 3) * .3}` });
     st.textContent = '✦'; sky.append(st);
   }
-  for (let i = 0; i < (small ? 6 : 12); i++) {
+  for (let i = 0; i < (small ? 6 : Math.max(12, Math.round(innerWidth / 80))); i++) {
     const f = el('span', { class: 'flake', style: `left:${(i * 83) % 100}%; --d:${(i * 1.7) % 12}s; --t:${10 + (i % 5) * 3}s; --sz:${14 + (i % 4) * 6}px` });
     f.textContent = '❄'; sky.append(f);
   }
@@ -279,3 +279,108 @@ function extras() {
   }
 }
 extras();
+
+
+// 7) even more: hanging ornaments and a 2027 sign, wreaths, a second big tree, candy canes, fireworks
+function festive() {
+  const W = innerWidth, small = W <= 640, frag = document.createDocumentFragment();
+  const gold = '#ffd54a', red = '#e4002b', green = '#0f5132', white = '#fff';
+  const shapes = {
+    star: `<svg viewBox="0 0 40 40" width="38" height="38"><polygon points="20,2 25,15 39,15 28,24 32,38 20,30 8,38 12,24 1,15 15,15" fill="${gold}" stroke="#d9a520" stroke-width="1.5"/></svg>`,
+    bell: `<svg viewBox="0 0 40 44" width="36" height="40"><path d="M20 4 Q8 6 8 22 L6 32 L34 32 L32 22 Q32 6 20 4 Z" fill="${gold}" stroke="#d9a520" stroke-width="1.5"/><circle cx="20" cy="36" r="4" fill="#d9a520"/><path d="M12 6 Q20 0 28 6" stroke="${red}" stroke-width="4" fill="none"/></svg>`,
+    cane: `<svg viewBox="0 0 30 60" width="26" height="54"><path d="M8 58 L8 16 Q8 4 18 4 Q26 4 26 14" stroke="${white}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 58 L8 16 Q8 4 18 4 Q26 4 26 14" stroke="${red}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="5 6"/></svg>`,
+    sock: `<svg viewBox="0 0 44 56" width="40" height="52"><rect x="6" y="2" width="24" height="10" rx="3" fill="${white}"/><path d="M8 12 L28 12 L28 34 L38 42 Q42 52 32 54 L12 50 Q6 48 8 40 Z" fill="${red}"/><circle cx="18" cy="28" r="3" fill="${gold}"/><path d="M14 40 L22 40" stroke="${white}" stroke-width="2"/></svg>`,
+    ginger: `<svg viewBox="0 0 44 50" width="40" height="46"><path d="M22 2 A8 8 0 0 1 22 18 A8 8 0 0 1 22 2 Z M10 20 Q22 16 34 20 L42 24 Q44 30 36 28 L32 28 L34 46 Q30 50 26 46 L22 38 L18 46 Q14 50 10 46 L12 28 L8 28 Q0 30 2 24 Z" fill="#b5651d"/><circle cx="19" cy="9" r="1.4" fill="${white}"/><circle cx="25" cy="9" r="1.4" fill="${white}"/><path d="M18 13 Q22 16 26 13" stroke="${white}" stroke-width="1.3" fill="none"/><circle cx="22" cy="25" r="1.8" fill="${red}"/><circle cx="22" cy="31" r="1.8" fill="${green}"/><path d="M4 25 L8 23 M40 25 L36 23" stroke="${white}" stroke-width="1.4"/></svg>`,
+  };
+  // hanging ornaments (clear of the title in the middle)
+  const spots = small ? [['4%', 34, 'star'], ['93%', 30, 'bell']]
+    : [['3%', 150, 'star'], ['11.5%', 210, 'cane'], ['19%', 95, 'bell'], ['26%', 165, 'sock'], ['74%', 150, 'ginger'], ['80.5%', 230, 'star'], ['88.5%', 175, 'sock'], ['96.5%', 120, 'cane']];
+  const box = el('div', { class: 'hangs', 'aria-hidden': 'true' });
+  spots.forEach(([left, len, kind], i) => {
+    const h = el('div', { class: 'hang', style: `left:${left}; --len:${len}px; --d:${(i % 4) * .7}s` });
+    h.innerHTML = `<span class="string"></span>${shapes[kind]}`;
+    box.append(h);
+  });
+  frag.append(box);
+
+  if (W >= 1100) {
+    // hanging "2027" sign
+    const sign = el('div', { class: 'sign2027', 'aria-hidden': 'true' });
+    sign.innerHTML = `<svg viewBox="0 0 150 120" width="150" height="120">
+      <path d="M30 0 L40 52 M120 0 L110 52" stroke="${white}" stroke-width="1.5" opacity=".8"/>
+      <rect x="8" y="50" width="134" height="58" rx="12" fill="${green}" stroke="${gold}" stroke-width="4"/>
+      <path d="M10 60 Q20 44 40 52 Q60 42 80 52 Q100 42 120 52 Q136 46 140 60 L140 56 Q130 50 120 56 Q100 48 80 56 Q60 48 40 56 Q22 50 10 60 Z" fill="${white}"/>
+      <text x="75" y="98" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="34" fill="${gold}">2027</text>
+      <circle cx="20" cy="98" r="4" fill="${red}"/><circle cx="130" cy="98" r="4" fill="${red}"/></svg>`;
+    frag.append(sign);
+
+    // wreaths on both sides
+    const wreath = (cls) => {
+      const w = el('div', { class: `wreath ${cls}`, 'aria-hidden': 'true' });
+      const leaves = Array.from({ length: 18 }, (_, i) => {
+        const a = i / 18 * Math.PI * 2, x = 60 + Math.cos(a) * 40, y = 60 + Math.sin(a) * 40;
+        return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="13" ry="7" fill="${i % 2 ? green : '#14713f'}" transform="rotate(${(a * 180 / Math.PI + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      }).join('');
+      const berries = Array.from({ length: 9 }, (_, i) => {
+        const a = i / 9 * Math.PI * 2 + .3; return `<circle cx="${(60 + Math.cos(a) * 42).toFixed(1)}" cy="${(60 + Math.sin(a) * 42).toFixed(1)}" r="4" fill="${i % 3 ? red : gold}"/>`;
+      }).join('');
+      w.innerHTML = `<svg viewBox="0 0 120 130" width="120" height="130">${leaves}${berries}
+        <path d="M60 98 L44 124 L54 120 L58 128 Z M60 98 L76 124 L66 120 L62 128 Z" fill="${red}"/>
+        <path d="M60 98 Q40 82 42 96 Q44 108 60 100 Q76 108 78 96 Q80 82 60 98 Z" fill="${red}"/><circle cx="60" cy="99" r="5" fill="#b0001f"/></svg>`;
+      return w;
+    };
+    frag.append(wreath('wl'), wreath('wr'));
+
+    // a second big tree on the right
+    const left = document.querySelector('.bigtree');
+    if (left) { const t = left.cloneNode(true); t.classList.add('right'); frag.append(t); }
+
+    // candy canes standing in the snow
+    const canes = el('div', { class: 'canes', 'aria-hidden': 'true' });
+    canes.innerHTML = shapes.cane.replace('width="26" height="54"', 'width="34" height="70"') + shapes.cane.replace('width="26" height="54"', 'width="26" height="54"');
+    frag.append(canes);
+  }
+  if (W >= 1400 && innerHeight >= 860) {
+    // a small snowy village with lit windows and a greeting ribbon (big screens)
+    const v = el('div', { class: 'village', 'aria-hidden': 'true' });
+    const house = (x, w, h, roof, wall) => `<g transform="translate(${x} ${110 - h})">
+      <rect x="${w * .62}" y="${-h * .18}" width="${w * .12}" height="${h * .3}" fill="#7a2e1a"/>
+      <g class="smoke"><circle cx="${w * .68}" cy="${-h * .26}" r="5" fill="#fff" opacity=".7"/><circle cx="${w * .72}" cy="${-h * .42}" r="7" fill="#fff" opacity=".5"/></g>
+      <rect x="0" y="${h * .38}" width="${w}" height="${h * .62}" fill="${wall}"/>
+      <polygon points="${-6},${h * .42} ${w / 2},0 ${w + 6},${h * .42}" fill="${roof}"/>
+      <path d="M${-6} ${h * .42} L${w / 2} 0 L${w + 6} ${h * .42} L${w + 2} ${h * .46} Q${w / 2} ${h * .12} ${-2} ${h * .46} Z" fill="#fff"/>
+      <rect class="win" x="${w * .14}" y="${h * .55}" width="${w * .22}" height="${h * .2}" rx="2" fill="#ffd54a"/>
+      <rect class="win" style="animation-delay:1.3s" x="${w * .64}" y="${h * .55}" width="${w * .22}" height="${h * .2}" rx="2" fill="#ffd54a"/>
+      <rect x="${w * .42}" y="${h * .66}" width="${w * .16}" height="${h * .34}" rx="2" fill="#5b3a1e"/></g>`;
+    const pine = (x, s) => `<g transform="translate(${x} ${110}) scale(${s})"><polygon points="0,-60 -22,-16 -12,-16 -28,10 28,10 12,-16 22,-16" fill="#0f5132"/><path d="M-12 -18 L12 -18 M-20 6 L20 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;
+    v.innerHTML = `<svg viewBox="0 0 640 124" width="640" height="124">
+      ${pine(18, .8)}${house(40, 70, 80, '#b0001f', '#fff3e0')}${house(122, 56, 62, '#0f5132', '#ffe4c4')}${pine(196, 1)}
+      ${house(222, 90, 98, '#7a2e1a', '#fff8ec')}${pine(330, .9)}${house(352, 60, 70, '#b0001f', '#ffeedd')}
+      ${house(426, 76, 86, '#0f5132', '#fff3e0')}${pine(522, .8)}${house(546, 62, 66, '#b0001f', '#ffe4c4')}${pine(624, .9)}
+      <path d="M0 112 Q160 100 320 110 T640 108 L640 124 L0 124 Z" fill="#fff"/></svg>`;
+    const rib = el('div', { class: 'greet', 'aria-hidden': 'true' });
+    rib.textContent = '✨ Yeni iliniz mübarək! ✨';
+    frag.append(v, rib);
+  }
+  document.body.append(frag);
+
+  // little fireworks on the sides of the sky
+  if (!small && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const colors = [gold, white, '#ff7aa2', '#7dd3fc', '#86efac'];
+    const fire = () => {
+      const f = el('div', { class: 'firework', 'aria-hidden': 'true' });
+      const side = Math.random() < .5 ? Math.random() * .22 : .78 + Math.random() * .2;
+      f.style.left = `${side * 100}%`; f.style.top = `${12 + Math.random() * 30}%`;
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 14; i++) {
+        const s = el('span'); const a = i / 14 * Math.PI * 2;
+        s.style.cssText = `--x:${Math.cos(a) * 46}px; --y:${Math.sin(a) * 46}px; background:${c}`;
+        f.append(s);
+      }
+      document.body.append(f);
+      setTimeout(() => f.remove(), 1600);
+    };
+    setInterval(fire, 2600);
+  }
+}
+festive();
