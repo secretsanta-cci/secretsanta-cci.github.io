@@ -225,7 +225,6 @@ footer .credit a { color: #fff; }
 @media (min-width: 900px) { .santa { transform: scale(1.15); } .snowman { transform: scale(1.1); right: 180px; } }
 
 /* Santa drinks every 6s: right arm lifts the can to his mouth, head tips back, fizz rises */
-.santa .arm-right { transform-origin: 104px 104px; animation: sip 6s ease-in-out infinite; }
 .santa .head { transform-origin: 70px 84px; animation: tilt 6s ease-in-out infinite; }
 .santa .fizz { fill: #fff; opacity: 0; animation: fizz 6s ease-in-out infinite; }
 .santa .eyes { transform-origin: 70px 60px; animation: blink 4.5s infinite; }
@@ -249,3 +248,8 @@ footer .credit a { color: #fff; }
 @keyframes nod { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(4deg) } }
 @keyframes wobble { 0%, 100% { rotate: 0deg } 50% { rotate: 1.5deg } }
 @media (prefers-reduced-motion: reduce) { .santa *, .snowman, .snowman * { animation: none !important } }
+
+.countdown { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.cd-seg { display: inline-flex; flex-direction: column; align-items: center; min-width: 42px; padding: 3px 6px; border-radius: 10px; background: rgba(255,255,255,.95); color: var(--red); line-height: 1.05; }
+.cd-seg b { font-size: 1.1rem; font-weight: 900; }
+.cd-seg i { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #b0001f; }

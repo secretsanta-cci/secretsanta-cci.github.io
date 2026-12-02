@@ -50,15 +50,30 @@ function trees() {
   });
 }
 
-// 4) countdown to the gift day
+// 4) live countdown to the gift day (Baku time), down to the second
 function countdown() {
   const box = document.getElementById('countdown');
   if (!box || !eventInfo?.dayISO) return;
-  const day = new Date(eventInfo.dayISO + 'T00:00:00');
-  const now = new Date();
-  const days = Math.ceil((day - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-  box.textContent = days > 0 ? `🎁 OneTeam gününə ${days} gün qaldı` : days === 0 ? '🎁 Bu gün OneTeam günüdür!' : '🎄 Yeni iliniz mübarək!';
+  const target = new Date(eventInfo.dayISO.length === 10 ? eventInfo.dayISO + 'T00:00:00+04:00' : eventInfo.dayISO).getTime();
+  const pad = n => String(n).padStart(2, '0');
   box.hidden = false;
+  const draw = () => {
+    let s = Math.floor((target - Date.now()) / 1000);
+    if (s <= 0) { box.textContent = '🎁 Bu gün OneTeam günüdür! 🎄'; return false; }
+    const d = Math.floor(s / 86400); s %= 86400;
+    const h = Math.floor(s / 3600); s %= 3600;
+    const m = Math.floor(s / 60); s %= 60;
+    box.innerHTML = '';
+    box.append('🎁 OneTeam gününə ');
+    for (const [v, u] of [[d, 'gün'], [pad(h), 'saat'], [pad(m), 'dəq'], [pad(s), 'san']]) {
+      const seg = document.createElement('span'); seg.className = 'cd-seg';
+      const b = document.createElement('b'); b.textContent = v;
+      const i = document.createElement('i'); i.textContent = u;
+      seg.append(b, i); box.append(seg);
+    }
+    return true;
+  };
+  if (draw()) { const t = setInterval(() => { if (!draw()) clearInterval(t); }, 1000); }
 }
 
 lights(); baubles(); trees(); countdown();
@@ -89,16 +104,27 @@ function characters() {
         <rect x="44" y="42" width="54" height="11" rx="5.5" fill="#fff"/>
         <circle cx="113" cy="42" r="7" fill="#fff"/>
       </g>
+      <path d="M64 81 Q70 85 76 81" stroke="#7a2a20" stroke-width="2.2" fill="none" stroke-linecap="round"/>
       <g class="arm-right">
-        <path d="M104 104 Q122 112 118 128" stroke="#d6001f" stroke-width="13" fill="none" stroke-linecap="round"/>
-        <circle cx="117" cy="130" r="7" fill="#fff"/>
-        <g class="can" transform="translate(109 112)">
-          <rect x="0" y="0" width="16" height="26" rx="3" fill="#e4002b"/>
-          <rect x="0" y="0" width="16" height="3" rx="1.5" fill="#cfcfcf"/><rect x="0" y="23" width="16" height="3" rx="1.5" fill="#cfcfcf"/>
-          <text x="8" y="16" font-family="Segoe UI, Arial, sans-serif" font-size="5.5" font-weight="800" fill="#fff" text-anchor="middle">Cola</text>
+        <path d="M102 100 Q118 112 116 126" stroke="#d6001f" stroke-width="13" fill="none" stroke-linecap="round">
+          <animate attributeName="d" dur="6s" repeatCount="indefinite" keyTimes="0;.3;.42;.63;.75;1" calcMode="spline"
+            keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1"
+            values="M102 100 Q118 112 116 126;M102 100 Q118 112 116 126;M102 100 Q110 88 86 82;M102 100 Q110 88 86 82;M102 100 Q118 112 116 126;M102 100 Q118 112 116 126"/>
+        </path>
+        <g>
+          <animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" keyTimes="0;.3;.42;.63;.75;1" calcMode="spline"
+            keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="109 113;109 113;75 64;75 64;109 113;109 113"/>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" dur="6s" repeatCount="indefinite" keyTimes="0;.3;.42;.63;.75;1" calcMode="spline"
+              keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1" values="0 7 11;0 7 11;-62 7 11;-62 7 11;0 7 11;0 7 11"/>
+            <rect x="0" y="0" width="14" height="22" rx="3" fill="#e4002b"/>
+            <rect x="0" y="0" width="14" height="3" rx="1.5" fill="#cfcfcf"/><rect x="0" y="19" width="14" height="3" rx="1.5" fill="#cfcfcf"/>
+            <text x="7" y="13.5" font-family="Segoe UI, Arial, sans-serif" font-size="5" font-weight="800" fill="#fff" text-anchor="middle">Cola</text>
+            <circle cx="12" cy="14" r="6.5" fill="#fff"/>
+          </g>
         </g>
       </g>
-      <g class="fizz"><circle cx="118" cy="92" r="1.6"/><circle cx="122" cy="86" r="1.2"/><circle cx="115" cy="82" r="1"/></g>
+      <g class="fizz"><circle cx="84" cy="58" r="1.6"/><circle cx="88" cy="52" r="1.2"/><circle cx="80" cy="50" r="1"/></g>
     </svg>
   </div>
   <div class="snowman">
