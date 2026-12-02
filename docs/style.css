@@ -310,11 +310,16 @@ footer .credit a { color: #fff; }
 @media (max-width: 1350px) { .wreath, .sign2027 { display: none } }
 @media (prefers-reduced-motion: reduce) { .hang, .sign2027 { animation: none } }
 @keyframes swing { 0%, 100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
-.village { position: fixed; left: 50%; transform: translateX(-50%); transform-origin: bottom center; bottom: 150px; z-index: 0; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+.village { position: fixed; transform-origin: bottom center; bottom: 170px; z-index: 0; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
 .village .win { animation: winglow 3s ease-in-out infinite; }
 @keyframes winglow { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
 .village .smoke { animation: smoke 4s ease-in-out infinite; }
 @keyframes smoke { 0% { transform: translateY(4px); opacity: .9 } 100% { transform: translateY(-10px); opacity: 0 } }
-.greet { position: fixed; left: 50%; transform: translateX(-50%); bottom: 290px; z-index: 0; pointer-events: none; color: #fff; font-weight: 900; font-size: 30px; letter-spacing: .02em; text-shadow: 0 3px 10px rgba(80,0,10,.45); white-space: nowrap; }
+.greet { position: fixed; left: 50%; transform: translateX(-50%); z-index: 0; pointer-events: none; color: #fff; font-weight: 900; font-size: 30px; letter-spacing: .02em; text-shadow: 0 3px 10px rgba(80,0,10,.45); white-space: nowrap; }
 @media (max-width: 1500px) { .canes { display: none } }
 .village.off, .greet.off { display: none !important; }
+.rocket { position: fixed; width: 3px; height: 14px; border-radius: 2px; z-index: 0; pointer-events: none; background: linear-gradient(#fff, rgba(255,213,74,0)); animation: rise .7s ease-out forwards; }
+@keyframes rise { from { transform: translateY(var(--rise)); opacity: .2 } to { transform: translateY(0); opacity: 1 } }
+.firework span { width: 6px; height: 6px; box-shadow: 0 0 8px currentColor, 0 0 2px #fff; }
+.firework i { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(#fff, rgba(255,255,255,0) 70%); animation: flash .45s ease-out forwards; }
+@keyframes flash { from { transform: scale(.3); opacity: 1 } to { transform: scale(2.2); opacity: 0 } }

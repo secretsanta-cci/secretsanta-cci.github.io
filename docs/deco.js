@@ -283,6 +283,7 @@ extras();
 
 // 7) even more: hanging ornaments and a 2027 sign, wreaths, a second big tree, candy canes, fireworks
 function festive() {
+  let fit2 = () => {};
   const W = innerWidth, small = W <= 640, frag = document.createDocumentFragment();
   const gold = '#ffd54a', red = '#e4002b', green = '#0f5132', white = '#fff';
   const shapes = {
@@ -340,9 +341,8 @@ function festive() {
     canes.innerHTML = shapes.cane.replace('width="26" height="54"', 'width="34" height="70"') + shapes.cane.replace('width="26" height="54"', 'width="26" height="54"');
     frag.append(canes);
   }
-  if (W >= 1400 && innerHeight >= 860) {
-    // a small snowy village with lit windows and a greeting ribbon (big screens)
-    const v = el('div', { class: 'village', 'aria-hidden': 'true' });
+  if (W >= 1000) {
+    // two small snowy villages in the free space beside the card, plus a greeting under the footer
     const house = (x, w, h, roof, wall) => `<g transform="translate(${x} ${110 - h})">
       <rect x="${w * .62}" y="${-h * .18}" width="${w * .12}" height="${h * .3}" fill="#7a2e1a"/>
       <g class="smoke"><circle cx="${w * .68}" cy="${-h * .26}" r="5" fill="#fff" opacity=".7"/><circle cx="${w * .72}" cy="${-h * .42}" r="7" fill="#fff" opacity=".5"/></g>
@@ -353,47 +353,69 @@ function festive() {
       <rect class="win" style="animation-delay:1.3s" x="${w * .64}" y="${h * .55}" width="${w * .22}" height="${h * .2}" rx="2" fill="#ffd54a"/>
       <rect x="${w * .42}" y="${h * .66}" width="${w * .16}" height="${h * .34}" rx="2" fill="#5b3a1e"/></g>`;
     const pine = (x, s) => `<g transform="translate(${x} ${110}) scale(${s})"><polygon points="0,-60 -22,-16 -12,-16 -28,10 28,10 12,-16 22,-16" fill="#0f5132"/><path d="M-12 -18 L12 -18 M-20 6 L20 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`;
-    v.innerHTML = `<svg viewBox="0 0 640 124" width="640" height="124">
-      ${pine(18, .8)}${house(40, 70, 80, '#b0001f', '#fff3e0')}${house(122, 56, 62, '#0f5132', '#ffe4c4')}${pine(196, 1)}
-      ${house(222, 90, 98, '#7a2e1a', '#fff8ec')}${pine(330, .9)}${house(352, 60, 70, '#b0001f', '#ffeedd')}
-      ${house(426, 76, 86, '#0f5132', '#fff3e0')}${pine(522, .8)}${house(546, 62, 66, '#b0001f', '#ffe4c4')}${pine(624, .9)}
-      <path d="M0 112 Q160 100 320 110 T640 108 L640 124 L0 124 Z" fill="#fff"/></svg>`;
+    const village = (cls, parts) => {
+      const v = el('div', { class: `village ${cls}`, 'aria-hidden': 'true' });
+      v.innerHTML = `<svg viewBox="0 0 300 124" width="300" height="124">${parts}
+        <path d="M0 112 Q75 102 150 110 T300 108 L300 124 L0 124 Z" fill="#fff"/></svg>`;
+      return v;
+    };
+    const vl = village('vl', `${pine(14, .7)}${house(30, 64, 74, '#b0001f', '#fff3e0')}${pine(112, .9)}${house(132, 80, 92, '#7a2e1a', '#fff8ec')}${house(222, 58, 64, '#0f5132', '#ffe4c4')}${pine(290, .7)}`);
+    const vr = village('vr', `${pine(12, .7)}${house(28, 58, 66, '#0f5132', '#ffe4c4')}${house(98, 76, 88, '#b0001f', '#fff3e0')}${pine(190, .9)}${house(208, 64, 72, '#7a2e1a', '#fff8ec')}${pine(288, .7)}`);
     const rib = el('div', { class: 'greet', 'aria-hidden': 'true' });
     rib.textContent = '✨ Yeni iliniz mübarək! ✨';
-    frag.append(v, rib);
-    // keep them clear of the page content: hide the greeting, then the village, when there is no room
+    frag.append(vl, vr, rib);
+    // place each village centred in the gap between the big tree and the card; never over content
     const fit = () => {
+      const card = [...document.querySelectorAll('.card')].find(c => c.offsetParent);
+      const r = card ? card.getBoundingClientRect() : { left: innerWidth / 2 - 280, right: innerWidth / 2 + 280 };
+      const edge = innerWidth * .02 + 160;                 // right edge of the big side tree
+      const gap = r.left - edge - 16;
+      const sc = Math.min(1, gap / 300);
+      for (const [v, x] of [[vl, edge + gap / 2], [vr, innerWidth - edge - gap / 2]]) {
+        v.style.left = `${x}px`;
+        v.style.transform = `translateX(-50%) scale(${sc})`;
+        v.classList.toggle('off', sc < .55);
+      }
       const foot = document.querySelector('footer');
-      const free = (innerHeight - 150) - (foot ? foot.getBoundingClientRect().bottom + 10 : 0);
-      const sc = Math.min(1, free / 124);                 // shrink the village to the room left
-      v.style.transform = `translateX(-50%) scale(${sc})`;
-      v.classList.toggle('off', sc < .5);
-      rib.classList.toggle('off', free < 124 + 52);       // the greeting needs room above the village
+      const fb = foot ? foot.getBoundingClientRect().bottom : innerHeight;
+      rib.style.top = `${fb + 18}px`;
+      rib.classList.toggle('off', fb + 18 + 46 > innerHeight * .8);
     };
-    requestAnimationFrame(fit);
-    addEventListener('resize', fit);
-    addEventListener('scroll', fit, { passive: true });
-    new ResizeObserver(fit).observe(document.body);
+    fit2 = () => { fit(); addEventListener('resize', fit); addEventListener('scroll', fit, { passive: true }); new ResizeObserver(fit).observe(document.body); };
   }
   document.body.append(frag);
+  fit2();
 
-  // little fireworks on the sides of the sky
-  if (!small && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const colors = [gold, white, '#ff7aa2', '#7dd3fc', '#86efac'];
+  // fireworks: rockets rise and burst on both sides of the sky (fewer and smaller on phones)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const colors = [gold, white, '#ff7aa2', '#7dd3fc', '#86efac', '#fdba74', '#c4b5fd'];
+    const pick = () => colors[Math.floor(Math.random() * colors.length)];
     const fire = () => {
-      const f = el('div', { class: 'firework', 'aria-hidden': 'true' });
-      const side = Math.random() < .5 ? Math.random() * .22 : .78 + Math.random() * .2;
-      f.style.left = `${side * 100}%`; f.style.top = `${12 + Math.random() * 30}%`;
-      const c = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 14; i++) {
-        const s = el('span'); const a = i / 14 * Math.PI * 2;
-        s.style.cssText = `--x:${Math.cos(a) * 46}px; --y:${Math.sin(a) * 46}px; background:${c}`;
-        f.append(s);
-      }
-      document.body.append(f);
-      setTimeout(() => f.remove(), 1600);
+      if (document.hidden) return;
+      const side = Math.random() < .5 ? .02 + Math.random() * (small ? .25 : .24) : (small ? .73 : .74) + Math.random() * .24;
+      const x = side * innerWidth, y = innerHeight * (small ? .06 + Math.random() * .1 : .1 + Math.random() * .32);
+      const R = small ? 28 + Math.random() * 14 : 55 + Math.random() * 45;
+      const rocket = el('div', { class: 'rocket', 'aria-hidden': 'true' });
+      rocket.style.cssText = `left:${x}px; top:${y}px; --rise:${Math.min(innerHeight * .55, 420)}px`;
+      document.body.append(rocket);
+      setTimeout(() => {
+        rocket.remove();
+        const f = el('div', { class: 'firework', 'aria-hidden': 'true' });
+        f.style.left = `${x}px`; f.style.top = `${y}px`;
+        const c1 = pick(), c2 = pick(), n = small ? 16 : 28;
+        for (let i = 0; i < n; i++) {
+          const s = el('span'), a = i / n * Math.PI * 2, k = i % 2 ? 1 : .62;
+          const c = i % 2 ? c1 : c2;
+          s.style.cssText = `--x:${Math.cos(a) * R * k}px; --y:${Math.sin(a) * R * k}px; background:${c}; color:${c}`;
+          f.append(s);
+        }
+        const flash = el('i'); f.append(flash);
+        document.body.append(f);
+        setTimeout(() => f.remove(), 1700);
+      }, 700);
     };
-    setInterval(fire, 2600);
+    setInterval(fire, small ? 1600 : 650);
+    if (!small) setInterval(() => { fire(); setTimeout(fire, 180); setTimeout(fire, 360); }, 5200); // a volley now and then
   }
 }
 festive();
