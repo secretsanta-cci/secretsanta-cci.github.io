@@ -168,7 +168,7 @@ main { margin-top: 9vh; }
 footer .credit { font-size: .72rem; opacity: .85; }
 footer .credit a { color: #fff; }
 
-.music-hint { position: fixed; right: 76px; bottom: 26px; z-index: 5; background: #fff; color: var(--red); font-weight: 700; font-size: .85rem;
+.music-hint { position: fixed; right: 12px; bottom: 76px; z-index: 5; background: #fff; color: var(--red); font-weight: 700; font-size: .85rem;
   padding: 7px 12px; border-radius: 999px; border: 2px solid var(--gold2); box-shadow: 0 6px 18px rgba(60,0,10,.3); animation: hintblink 1.4s ease-in-out infinite; pointer-events: none; }
 @keyframes hintblink { 0%,100% { opacity: 1 } 50% { opacity: .55 } }
 
@@ -213,3 +213,39 @@ footer .credit a { color: #fff; }
 .reveal .who.drum::after { content: "▶"; position: absolute; left: 10px; top: 1.35em; line-height: 1.35em; color: var(--gold2); font-size: .6em; z-index: 2; }
 .drum-strip { will-change: transform; }
 .drum-item { height: 1.35em; line-height: 1.35em; overflow: hidden; text-overflow: ellipsis; padding: 0 26px; }
+
+/* ---------- Santa & snowman ---------- */
+.chars { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 0; pointer-events: none; }
+.santa { position: absolute; left: 6px; bottom: 4px; transform-origin: bottom left; }
+.snowman { position: absolute; right: 78px; bottom: 4px; transform-origin: bottom right; animation: wobble 3.2s ease-in-out infinite; }
+@media (max-width: 640px) { .santa { transform: scale(.68); } .snowman { transform: scale(.62); right: 66px; } }
+.santa svg, .snowman svg { display: block; overflow: visible; }
+.santa svg { filter: drop-shadow(0 0 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 10px rgba(60,0,10,.45)); }
+.snowman svg { filter: drop-shadow(0 6px 10px rgba(30,40,70,.45)); }
+@media (min-width: 900px) { .santa { transform: scale(1.15); } .snowman { transform: scale(1.1); right: 180px; } }
+
+/* Santa drinks every 6s: right arm lifts the can to his mouth, head tips back, fizz rises */
+.santa .arm-right { transform-origin: 104px 104px; animation: sip 6s ease-in-out infinite; }
+.santa .head { transform-origin: 70px 84px; animation: tilt 6s ease-in-out infinite; }
+.santa .fizz { fill: #fff; opacity: 0; animation: fizz 6s ease-in-out infinite; }
+.santa .eyes { transform-origin: 70px 60px; animation: blink 4.5s infinite; }
+.santa .arm-left { transform-origin: 36px 104px; animation: wave 6s ease-in-out infinite; }
+@keyframes sip { 0%, 30%, 75%, 100% { transform: rotate(0) } 42%, 63% { transform: rotate(-118deg) translate(-8px, -14px) } }
+@keyframes tilt { 0%, 34%, 72%, 100% { transform: rotate(0) } 45%, 60% { transform: rotate(-8deg) } }
+@keyframes fizz { 0%, 44% { opacity: 0; transform: translateY(0) } 52% { opacity: 1 } 66% { opacity: 0; transform: translateY(-16px) } 100% { opacity: 0 } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+@keyframes wave { 0%, 80%, 100% { transform: rotate(0) } 86% { transform: rotate(-40deg) } 92% { transform: rotate(-20deg) } 96% { transform: rotate(-40deg) } }
+.santa .bubble { position: absolute; left: 70px; top: -18px; background: #fff; color: var(--red); font-weight: 900; font-size: .85rem; white-space: nowrap;
+  padding: 6px 11px; border-radius: 14px; border: 2px solid var(--gold2); box-shadow: 0 6px 14px rgba(60,0,10,.25);
+  opacity: 0; transform: translateY(6px) scale(.8); transition: opacity .3s, transform .3s; }
+.santa .bubble::after { content: ""; position: absolute; left: 16px; bottom: -8px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.santa .bubble.show { opacity: 1; transform: none; }
+
+.snowman .sm-arm-r { transform-origin: 82px 76px; animation: smwave 2.4s ease-in-out infinite; }
+.snowman .sm-hat { transform-origin: 60px 20px; animation: hat 3.2s ease-in-out infinite; }
+.snowman .sm-head { transform-origin: 60px 55px; animation: nod 3.2s ease-in-out infinite; }
+@keyframes smwave { 0%, 100% { transform: rotate(0) } 25% { transform: rotate(-22deg) } 50% { transform: rotate(6deg) } 75% { transform: rotate(-18deg) } }
+@keyframes hat { 0%, 70%, 100% { transform: translateY(0) rotate(0) } 78% { transform: translateY(-9px) rotate(-8deg) } 86% { transform: translateY(0) rotate(4deg) } }
+@keyframes nod { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(4deg) } }
+@keyframes wobble { 0%, 100% { rotate: 0deg } 50% { rotate: 1.5deg } }
+@media (prefers-reduced-motion: reduce) { .santa *, .snowman, .snowman * { animation: none !important } }
