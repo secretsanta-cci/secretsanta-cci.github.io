@@ -1,4 +1,4 @@
-import { firebaseConfig, eventInfo, participants } from './config.js?v=9';
+import { firebaseConfig, eventInfo, participants } from './config.js?v=10';
 import { createStore } from './store.js?v=8';
 import { activate, openPortal, needsNewPassword, MIN_PASSWORD } from './flow.js?v=8';
 import { parseEvent } from './santa-core.js?v=8';
