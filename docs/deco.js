@@ -181,17 +181,34 @@ function extras() {
 
   // Santa's sleigh with reindeer flying across the sky every ~22s
   const sl = el('div', { class: 'sleigh', 'aria-hidden': 'true' });
-  sl.innerHTML = `<svg viewBox="0 0 260 60" width="${small ? 170 : 260}" height="${small ? 40 : 60}">
-    <g fill="#ffd54a" transform="translate(260 0) scale(-1 1)">
-      ${[0, 1, 2].map(i => `<g transform="translate(${i * 52} ${i % 2 ? 4 : 0})">
-        <path d="M10 30 Q14 20 26 20 L36 20 Q42 14 44 8 L46 8 L44 16 L50 14 L48 18 Q46 22 42 24 L40 34 L36 34 L34 28 L22 28 L18 36 L14 36 L16 28 Q10 30 10 30 Z"/>
-        <path d="M44 8 L40 2 M46 8 L50 2 M41 5 L38 3 M48 5 L52 4" stroke="#ffd54a" stroke-width="1.6" fill="none"/></g>`).join('')}
-      <path d="M150 22 L172 26" stroke="#fff" stroke-width="1.2" opacity=".8"/>
-      <path d="M172 18 L232 18 Q244 18 244 32 L176 32 Q170 32 172 18 Z" fill="#fff"/>
-      <path d="M168 40 L248 40 Q256 40 254 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M182 32 L180 40 M236 32 L238 40" stroke="#fff" stroke-width="2.5"/>
-      <circle cx="214" cy="10" r="7" fill="#fff"/><path d="M206 16 L222 16 L220 24 L208 24 Z" fill="#fff"/>
-    </g></svg>`;
+  // Reindeer lead on the left, all facing left (the flight goes right → left); sleigh behind.
+  const deer = (x, y, nose) => `<g transform="translate(${x} ${y})">
+      <path d="M20 38 L12 47 M25 40 L19 49" stroke="#d9a520" stroke-width="3" stroke-linecap="round"/>
+      <path d="M42 38 L51 46 M45 36 L56 41" stroke="#d9a520" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="33" cy="34" rx="16" ry="8" fill="#ffd54a"/>
+      <ellipse cx="49" cy="30" rx="3" ry="2.5" fill="#fff"/>
+      <path d="M20 31 L13 18 L20 15 L27 30 Z" fill="#ffd54a"/>
+      <path d="M15 11 L17 2 M16.5 6 L21 4 M18 11 L24 4 M21.5 7 L27 7" stroke="#b07d12" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <ellipse cx="20" cy="12" rx="3.2" ry="1.8" fill="#ffd54a" transform="rotate(-25 20 12)"/>
+      <ellipse cx="13" cy="16" rx="7" ry="5" fill="#ffd54a"/>
+      <ellipse cx="6" cy="18" rx="4.5" ry="3.2" fill="#f2c33a"/>
+      <circle cx="2.6" cy="17.6" r="2.3" fill="${nose}"/>
+      <circle cx="12" cy="14" r="1.2" fill="#3b2a12"/>
+    </g>`;
+  sl.innerHTML = `<svg viewBox="0 0 280 64" width="${small ? 180 : 280}" height="${small ? 41 : 64}">
+    <path d="M24 30 Q100 22 198 30" stroke="#fff" stroke-width="1.3" fill="none" opacity=".85"/>
+    ${deer(0, 6, '#e4002b')}${deer(60, 2, '#3b2a12')}${deer(120, 6, '#3b2a12')}
+    <path d="M186 46 Q178 48 180 54 Q182 58 190 58 L266 58" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M200 44 L198 58 M254 44 L256 58" stroke="#fff" stroke-width="2.5"/>
+    <circle cx="246" cy="22" r="9" fill="#8b5a2b"/>
+    <circle cx="222" cy="24" r="10" fill="#e4002b"/>
+    <circle cx="219" cy="11" r="6" fill="#f7c9a8"/>
+    <path d="M213 13 Q219 22 225 13 Z" fill="#fff"/>
+    <path d="M212 8 Q219 -2 226 8 Z" fill="#e4002b"/><circle cx="212" cy="8" r="2" fill="#fff"/>
+    <path d="M196 30 Q194 46 206 46 L262 46 Q268 46 266 30 Z" fill="#fff"/>
+    <path d="M196 30 Q188 30 190 22" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="200" y="36" width="62" height="3" fill="#e4002b"/>
+  </svg>`;
   frag.append(sl);
 
   // gift piles next to Santa and the snowman
